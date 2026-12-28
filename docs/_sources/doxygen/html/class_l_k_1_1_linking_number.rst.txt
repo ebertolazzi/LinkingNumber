@@ -1,0 +1,14 @@
+.. meta::2a5ea9f7a8e5b3103963243d476173ef913e91e6d50fbcb676bdd408897369f71579dc5c2227e128165992ea930d3bb2d8f9e6a30b85959e9aa47a2290487848
+
+:orphan:
+
+.. title:: LinkingNumber: LK::LinkingNumber&lt; T &gt; Class Template Reference
+
+LinkingNumber&lt; T &gt; Class Template Reference
+=================================================
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: class_l_k_1_1_linking_number.html

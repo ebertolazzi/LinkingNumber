@@ -1,0 +1,1615 @@
+% !TEX program = lualatex
+% Efficient computation of Linking number with certification
+% E. Bertolazzi, R. Ghiloni, R. Specogna -- arXiv:1912.13121
+% ACM TOMS layout (acmart, acmsmall), restyled: colour palette, tcolorbox theorems,
+% algpseudocodex algorithms, TikZ figures.  Build: latexmk -lualatex main.tex
+% unicode-math notices about mathtools overlaps are informational: keep them in the log only
+\ExplSyntaxOn
+\msg_redirect_name:nnn { unicode-math } { mathtools-overbracket } { info }
+\msg_redirect_name:nnn { unicode-math } { mathtools-colon } { info }
+\ExplSyntaxOff
+% mathtools must precede unicode-math, which acmart loads under LuaLaTeX
+\RequirePackage{mathtools}
+\documentclass[acmsmall,screen,11pt]{acmart}
+
+% ---------------------------------------------------------------- ACM metadata
+\acmJournal{TOMS}
+\acmYear{2020}
+\setcopyright{none}
+\settopmatter{printacmref=true}
+\citestyle{acmnumeric}
+
+% ---------------------------------------------------------------- packages
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}% needed by tcolorbox and algpseudocodex (figures are standalone PDFs)
+\usepackage[most]{tcolorbox}
+\usepackage{algpseudocodex}
+\usepackage{algorithm}
+\usepackage{cleveref}
+% unique hyperref anchors for algorithm line numbers (one counter per algorithmic block)
+\newcounter{LKalgblock}
+\AddToHook{env/algorithmic/begin}{\stepcounter{LKalgblock}}
+\makeatletter
+\renewcommand{\theHALG@line}{\arabic{LKalgblock}.\arabic{ALG@line}}
+\makeatother
+% ragged bibliography: no underfull lines with long titles and URLs
+\AtBeginEnvironment{thebibliography}{\raggedright}
+
+% ---------------------------------------------------------------- readable typography
+\setmainfont{STIX Two Text}[Ligatures=TeX]
+\setsansfont{Fira Sans}[Scale=MatchLowercase]
+\setmathfont{STIX Two Math}
+\unimathsetup{mathrm=sym}
+
+%\setmainfont{Libertinus Serif}[Ligatures=TeX]
+%\setsansfont{Libertinus Sans}[Scale=MatchLowercase]
+%\setmathfont{Libertinus Math}
+%\unimathsetup{mathrm=sym}
+
+%\setmainfont{TeX Gyre Pagella}[Ligatures=TeX]
+%\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]
+%\setmathfont{TeX Gyre Pagella Math}
+%\unimathsetup{mathrm=sym}
+
+\unimathsetup{mathrm=sym}
+
+\makeatletter
+\linespread{1.2}\selectfont
+\let\ACM@origbaselinestretch\baselinestretch
+\makeatother
+\AtBeginDocument{\raggedbottom}
+\setlength{\parskip}{0.35em plus 0.15em minus 0.05em}
+
+% ---------------------------------------------------------------- palette
+\definecolor{LKnavy}{HTML}{12355B}
+\definecolor{LKteal}{HTML}{00798C}
+\definecolor{LKcoral}{HTML}{D1495B}
+\definecolor{LKgold}{HTML}{C98A12}
+\definecolor{LKpaper}{HTML}{F6F9FC}
+
+\hypersetup{colorlinks=true,linkcolor=LKteal,citecolor=LKcoral,urlcolor=LKnavy,
+  pdftitle={Efficient computation of Linking number with certification},
+  pdfauthor={Enrico Bertolazzi, Riccardo Ghiloni, Ruben Specogna}}
+
+% ---------------------------------------------------------------- headings in colour
+\makeatletter
+\let\LK@secfont\@secfont
+\let\LK@subsecfont\@subsecfont
+\let\LK@subsubsecfont\@subsubsecfont
+\def\@secfont{\LK@secfont\color{LKnavy}}
+\def\@subsecfont{\LK@subsecfont\color{LKteal}}
+\def\@subsubsecfont{\LK@subsubsecfont\color{LKteal}}
+
+% abstract in a framed box
+\tcbset{abstractbox/.style={enhanced,breakable,colback=LKpaper,colframe=LKteal!70,
+  boxrule=0.5pt,leftrule=3pt,arc=1.5pt,left=8pt,right=8pt,top=5pt,bottom=5pt}}
+\def\@mkabstract{\bgroup
+  \ifx\@abstract\@lempty\else
+  \begin{tcolorbox}[abstractbox]\small
+    {\bfseries\color{LKnavy}Abstract.}\ \@abstract\par
+  \end{tcolorbox}%
+  \fi\egroup}
+\makeatother
+
+% ---------------------------------------------------------------- theorem boxes
+\newtheorem{assumption}{Assumption}
+{\theoremstyle{acmdefinition}\newtheorem{remark}{Remark}}
+\tcbset{lkbox/.style={enhanced,breakable,sharp corners,boxrule=0pt,leftrule=3pt,
+  left=8pt,right=8pt,top=4pt,bottom=4pt,before skip=9pt,after skip=9pt}}
+\tcolorboxenvironment{theorem}{lkbox,colback=LKnavy!6,colframe=LKnavy}
+\tcolorboxenvironment{lemma}{lkbox,colback=LKteal!7,colframe=LKteal}
+\tcolorboxenvironment{corollary}{lkbox,colback=LKteal!4,colframe=LKteal!60}
+\tcolorboxenvironment{definition}{lkbox,colback=LKgold!9,colframe=LKgold}
+\tcolorboxenvironment{assumption}{lkbox,colback=LKgold!9,colframe=LKgold}
+\tcolorboxenvironment{remark}{lkbox,colback=LKcoral!6,colframe=LKcoral}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{figure}{Fig.}{Figs.}
+\crefname{algorithm}{Algorithm}{Algorithms}
+
+% ---------------------------------------------------------------- user macros of the paper
+\newcommand{\assign}{\leftarrow}
+\newcommand{\ARCTAN}{\mathop{\mathrm{atan2}}}
+\newcommand{\mathbbm}[1]{\mathbb{#1}}
+\providecommand{\bm}[1]{\symbfit{#1}}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+
+\newcommand{\dt}{\,\mathrm{d}t}
+\newcommand{\ds}{\,\mathrm{d}s}
+\newcommand{\pp}{\bm{p}}
+\newcommand{\qq}{\bm{q}}
+\renewcommand{\aa}{\bm{a}}
+\newcommand{\taa}{\tilde{\aa}}
+\newcommand{\bb}{\bm{b}}
+\newcommand{\cc}{\bm{c}}
+\newcommand{\dd}{\bm{d}}
+\newcommand{\FLOAT}[1]{\mathrm{fl}\left(#1\right)}
+\newcommand{\ANGLE}[1]{\mathcal{A}\left(#1\right)}
+\newcommand{\umach}{{\color{LKcoral}u}}
+\newcommand{\DOT}{\!\cdot\!}
+\newcommand{\CROSS}{\times}
+\newcommand{\tgamma}{\widetilde{\bm{\gamma}}}
+\newcommand{\talpha}{\widetilde{\bm{\alpha}}}
+\newcommand{\tbeta}{\widetilde{\bm{\beta}}}
+\newcommand{\tomega}{\widetilde{\bm{\omega}}}
+\newcommand{\tX}{\widetilde{X}}
+\newcommand{\tY}{\widetilde{Y}}
+\newcommand{\tL}{\widetilde{L}}
+\newcommand{\ttheta}{\widetilde{\theta}}
+\newcommand{\tsigma}{\widetilde{\sigma}}
+\newcommand{\tx}{\widetilde{x}}
+\newcommand{\ty}{\widetilde{y}}
+\newcommand{\hx}{\widehat{x}}
+\newcommand{\hy}{\widehat{y}}
+
+% ---------------------------------------------------------------- algorithms
+\newcommand{\kw}[1]{\textcolor{LKteal}{\textbf{#1}}}
+\newcommand{\FAIL}{\textcolor{LKcoral}{\textbf{FAIL}}}
+\newcommand{\OR}{\ \kw{or}\ }
+\newcommand{\AND}{\ \kw{and}\ }
+\setlength{\emergencystretch}{2em}
+\newcommand{\proc}[1]{\textsf{#1}}
+\algrenewcommand\alglinenumber[1]{\footnotesize\color{LKnavy!60}#1}
+\algrenewcommand\algorithmicfor{\kw{for}}
+\algrenewcommand\algorithmicdo{\kw{do}}
+\algrenewcommand\algorithmicreturn{\kw{return}}
+\algrenewcommand\algorithmicend{\kw{end}}
+\algrenewcommand\algorithmiccomment[1]{\hfill\textcolor{LKnavy!70}{\(\triangleright\) #1}}
+\tcbset{procbox/.style={enhanced,colback=white,colframe=LKnavy!55,boxrule=0.5pt,
+  arc=1.5pt,left=6pt,right=6pt,top=9pt,bottom=3pt,
+  title={#1},fonttitle=\sffamily\bfseries\small,coltitle=white,colbacktitle=LKnavy!85,
+  attach boxed title to top left={yshift=-2.4mm,xshift=4mm},
+  boxed title style={arc=1.5pt,boxrule=0pt,top=1pt,bottom=1pt},
+  before skip=10pt,after skip=4pt}}
+
+% ================================================================ front matter
+\title{Efficient computation of Linking number with certification}
+
+\author{Enrico Bertolazzi}
+\email{enrico.bertolazzi@unitn.it}
+\affiliation{%
+  \institution{University of Trento}
+  \department{Department of Industrial Engineering}
+  \city{Trento}\country{Italy}}
+
+\author{Riccardo Ghiloni}
+\email{ghiloni@science.unitn.it}
+\affiliation{%
+  \institution{University of Trento}
+  \department{Department of Mathematics}
+  \city{Trento}\country{Italy}}
+
+\author{Ruben Specogna}
+\email{Ruben.Specogna@uniud.it}
+\affiliation{%
+  \institution{University of Udine}
+  \department{Dipartimento Politecnico di Ingegneria ed Architettura}
+  \city{Udine}\country{Italy}}
+
+\begin{abstract}
+  An efficient numerical algorithm for the computation of the linking number
+  is presented. The algorithm keeps track of the rounding error, so that
+  it can ensure the correctness of the results.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10002950.10003714</concept_id>
+  <concept_desc>Mathematics of computing~Numerical analysis</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002950.10003741.10003742</concept_id>
+  <concept_desc>Mathematics of computing~Topology</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10003752.10010061.10010063</concept_id>
+  <concept_desc>Theory of computation~Computational geometry</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Mathematics of computing~Numerical analysis}
+\ccsdesc[300]{Mathematics of computing~Topology}
+\ccsdesc[300]{Theory of computation~Computational geometry}
+
+\keywords{Linking Number, Computational Topology}
+
+\begin{document}
+\maketitle
+
+% ================================================================ 1
+\section{Linking and writhe number as angles summation}
+The Linking number of two closed parametric piecewise $C^1$ curves
+\begin{equation*}
+\begin{cases}
+    \pp:[0,N]\to\mathbbm{R}^3\\
+    \qq:[0,M]\to\mathbbm{R}^3
+  \end{cases}
+  \qquad
+  \begin{cases}
+    \pp(0)=\pp(N)\\
+    \qq(0)=\qq(M)
+  \end{cases}
+\end{equation*}
+well separated, i.e.,
+\begin{equation*}
+d_{\min} = \min_{t\in[0,N],\, s\in[0,M]} \norm{\pp(t)-\qq(s)} > 0
+\end{equation*}
+is given by the double integral \cite{Ricca:2011,Oosterom:1983}:
+\begin{equation}\label{eq:L}
+L(\pp,\qq)= \dfrac{1}{4\pi}
+   \int_{0}^N
+   \int_{0}^M
+   \dfrac{(\qq(s)-\pp(t))\DOT(\qq'(s)\CROSS\pp'(t))}
+         {\norm{\qq(s)-\pp(t)}^3}\ds\dt\,.
+\end{equation}
+Writhe number has a similar definition~\cite{Berger:2009,Agarwal:2004,Fuller:1971}
+and is connected with linking number as $W(\pp)=L(\pp,\pp)$,
+where the integral~\eqref{eq:L} for $W(\pp)$ becomes
+singular and in this case the principal value must be considered.
+
+In practical numerical computation we restrict curves
+to polygonal closed curves defined as:
+\begin{equation}\label{eq:pq}
+\begin{alignedat}{3}
+  \pp(t) &= \pp_{i} + (t-i+1)(\pp_{i+1}-\pp_i) \quad &
+  \textrm{for $t$} &\in[i-1,i], \quad &
+  i&=1,2\ldots,N \\
+  \qq(s) &= \qq_{j} + (s-j+1)(\qq_{j+1}-\qq_j) \quad &
+  \textrm{for $s$}&\in[j-1,j], \quad &
+  j&=1,2,\ldots,M
+\end{alignedat}
+\end{equation}
+where $N$ and $M$ are the number of segments of the
+first and second curves, respectively.
+Curves $\pp(t)$ and $\qq(s)$ are closed, so that
+the points $\pp_k$ and $\qq_k$ must satisfy $\pp_{N+1}=\pp_1$ and
+$\qq_{M+1}=\qq_1$.
+If the approximation of a smooth curve by a polygon
+does not add crossings, the Linking number does not change,
+while the Writhe number does not change much if the
+approximating curves are close to the original ones,
+see~\cite{Cantarella:2005}.
+
+Integral~\eqref{eq:L} with polygonal curves~\eqref{eq:pq} can be broken
+as the sum of $NM$ integrals:
+\begin{equation}\label{eq:Lij:sum}
+\begin{split}
+L(\pp,\qq) &= \dfrac{1}{2\pi} \sum_{i=1}^N\sum_{j=1}^M \Delta\Theta_{ij},\quad
+  \Delta\Theta_{ij} = T(\pp_i,\pp_{i+1},\qq_j,\qq_{j+1})\\
+T(\pp,\pp',\qq,\qq') &= \dfrac{1}{2}
+  \int_{0}^1
+  \int_{0}^1
+  \dfrac{(\qq-\pp + s\Delta\qq-t\Delta\pp)
+         \DOT(\Delta\qq\CROSS\Delta\pp)}
+         {\norm{\qq-\pp + s\Delta\qq-t\Delta\pp}^3}\ds\dt\,\\
+\Delta\pp &= \pp'-\pp \qquad
+   \Delta\qq=\qq'-\qq
+\end{split}
+\end{equation}
+The summation of all the $\Delta\Theta_{ij}$ is an integer multiple of $2\pi$, and $L(\pp,\qq)$ is this integer.
+The angle $T(\pp,\pp',\qq,\qq')$ has the properties
+\begin{enumerate}
+  \item $T(\pp,\pp',\qq,\qq')=T(\qq,\qq',\pp,\pp')$;
+  \item $T(\pp,\pp',\qq,\qq')=-T(\pp',\pp,\qq,\qq')$;
+  \item $T(\pp,\pp',\pp,\qq')=0$;
+  \item $T(\pp,\pp,\qq,\qq')=0$;
+\end{enumerate}
+property $2$ means that if one curve is reversed the linking number
+changes sign, while properties $3$ and $4$ mean that if two points touch the
+angle is $0$.
+Properties $3$ and $4$ are important for the Writhe number and mean
+that this number is stable for small deformations of the curve.
+
+% ================================================================ 2
+\section{Angle triples}
+In the next section it is shown that the angles $\Delta\Theta_{ij}$ can be computed as $NM$ differences of
+two evaluations of the four quadrant function $\ARCTAN(y,x)$.
+\begin{definition}\label{atan2:def}
+  The value of the function $\ARCTAN(y,x)$ defined for $(x,y)\in\mathbbm{R}^2\setminus\{(0,0)\}$
+  is the angle $\theta$ obtained as the unique solution of the problem
+  \begin{equation}\label{eq:atandef}
+\theta=\ARCTAN(y,x), \quad\textrm{$\theta$ solution of:}\quad
+    \begin{dcases}
+      R\cos\theta = x, \\
+      R\sin\theta = y,
+    \end{dcases}\textrm{with}\;
+    \begin{dcases}
+       R>0, \\
+       \theta\in(-\pi,\pi].
+    \end{dcases}
+\end{equation}
+\end{definition}
+The computation of $\ARCTAN(\cdot,\cdot)$ can be completely removed
+in the computation of the Linking number, while it is reduced to only one evaluation
+for the computation of the Writhe number.
+
+Consider the vector $(x,y)^T$ then $\ARCTAN(y,x)$
+is the angle of this vector with respect to the $x$-axis.
+Thus, instead of the computation of $\ARCTAN(y,x)+\ARCTAN(y',x')$
+we can consider the vector $(x'',y'')^T$ obtained by turning $(x',y')^T$
+by the angle $\theta=\ARCTAN(y,x)$, i.e.
+\begin{equation}\label{eq:theta:to:mat}
+\begin{pmatrix} x''\\ y''\end{pmatrix} =
+  \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
+  \begin{pmatrix} x'\\ y'\end{pmatrix},\qquad
+  \theta = \ARCTAN(y,x).
+\end{equation}
+With this relation we have the identity $\ARCTAN(y,x)+\ARCTAN(y',x')=\ARCTAN(y'',x'')$
+unless  $\ARCTAN(y,x)+\ARCTAN(y',x')$ is greater than $\pi$ or not greater than $-\pi$.
+In this latter case $2\pi$ must be subtracted or added.
+Notice that by setting $R=\sqrt{x^2+y^2}$ equation~\eqref{eq:theta:to:mat} can be written as
+\begin{equation}\label{eq:rot}
+\begin{pmatrix} x''\\ y''\end{pmatrix} =
+  \dfrac{1}{R}
+  \begin{pmatrix} x & -y \\ y & x \end{pmatrix}
+  \begin{pmatrix} x'\\ y'\end{pmatrix}=
+  \dfrac{1}{R}
+  \begin{pmatrix} xx'-yy'\\ xy'+yx'\end{pmatrix},
+\end{equation}
+and thus observing that $\ARCTAN(y,x)=\ARCTAN(\alpha y,\alpha x)$
+for all $\alpha>0$ we have that any angle $\theta$ can be represented
+by a triple $[x,y,\sigma]$ where $(x,y)^T\in\mathbbm{R}^2\setminus \{(0,0)\}$ and $\sigma\in\mathbbm{Z}$
+as $\theta = \ARCTAN(y,x) + 2\pi\sigma$ and summation can be
+represented as matrix vector multiplication \eqref{eq:rot}.
+This suggests the following definition:
+\begin{definition}\label{triple:def}
+  The triple $[x,y,\sigma]\in \left(\mathbbm{R}^2\setminus \{(0,0)\}\right)\times\mathbbm{Z}$ is mapped to the angle $\theta$
+  by the function $\mathcal{A}: \left(\mathbbm{R}^2\setminus \{(0,0)\}\right)\times\mathbbm{Z}\to\mathbbm{R}$
+  defined as
+  \begin{equation*}
+\theta = \ANGLE{[x,y,\sigma]} =\ARCTAN(y,x)+2\pi \sigma
+\end{equation*}
+  Two triples $[x,y,\sigma]$ and $[x',y',\sigma']$ are equivalent,
+  i.e.\ $[x,y,\sigma]\equiv [x',y',\sigma']$,
+  if $\ANGLE{[x,y,\sigma]}=\ANGLE{[x',y',\sigma']}$, i.e.\ when
+  the triples correspond to the same angle. Equivalently,
+  when $x'=\lambda x$, $y'=\lambda y$ and $\sigma'=\sigma$ for some
+  $\lambda>0$.
+\end{definition}
+
+% ---------------------------------------------------------------- 2.1
+\subsection{Angle triples summation and properties}
+To compute efficiently the angle summation in~\eqref{eq:Lij:sum}
+an operative definition of triple summation is necessary.
+For this definition the sign of a point in the plane
+with the origin removed $\mathbbm{R}^2\setminus \{(0,0)\}$ will be used
+to detect crossings of the negative $x$-semi-axis (the branch cut of $\ARCTAN$).
+\begin{definition}[Point sign]\label{def:2}
+  For a point $(x,y)$ in $\mathbbm{R}^2\setminus \{(0,0)\}$
+  the sign $s(x,y)$ is the function
+  \begin{equation}\label{eq:sign}
+\begin{split}
+s(x,y) &= \begin{dcases*}
+      +1 & if $(x,y)\in Q^+$,\\
+      -1 & if $(x,y)\in Q^-$,
+    \end{dcases*}\\
+\textrm{where} &\phantom{=} \begin{dcases}
+    Q^+ = \big\{ (x,y)\,|\, (y>0) \;\mathrm{or}\; ((y=0)\;\mathrm{and}\; (x<0)) \big\}, \\
+    Q^- = \big\{ (x,y)\,|\, (y<0) \;\mathrm{or}\; ((y=0)\;\mathrm{and}\; (x>0)) \big\}.
+    \end{dcases}
+\end{split}
+\end{equation}
+  moreover the regions $Q^+$ and $Q^-$ satisfy
+  $Q^+ \cup Q^-=\mathbbm{R}^2\setminus \{(0,0)\}$ and $Q^+ \cap Q^-=\emptyset$,
+  see \cref{fig:Qregion}.
+\end{definition}
+
+\begin{definition}[Cross detection]\label{def:3}
+  For $a,b,c\in\{-1,+1\}$ let
+  \begin{equation}\label{eq:sigma}
+\mathcal{C}(a,b,c) = \begin{dcases*}
+      a & if $ab>0$ and $ac< 0$, \\
+      0 & otherwise.
+    \end{dcases*}
+\end{equation}
+  Given the points $(x,y)$, $(x',y')$ and $(x'',y'')$
+  in $\mathbbm{R}^2\setminus \{(0,0)\}$ we use the shorthand
+  \begin{equation*}
+\mathcal{C}(x,y,x',y',x'',y'') := \mathcal{C}\big(s(x,y),s(x',y'),s(x'',y'')\big),
+\end{equation*}
+  the cross detection function for the negative $x$-semi-axis.
+  The values of the function are in the set
+  $\{0,1,-1\}$ where $0$ means no crossing, $1$ a crossing counter-clockwise
+  and $-1$ a crossing clockwise.
+  This function will be used in the next Lemma
+  with the sign function~\eqref{eq:sign} to detect
+  a turn around the origin of a 2D polygon.
+\end{definition}
+
+\begin{figure}[!tbp]
+  \centering
+  \begin{minipage}[b]{0.30\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/qregion}\\[2pt]\small(a)
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.34\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/angles}\\[2pt]\small(b)
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.31\linewidth}\centering
+    \includegraphics[width=\linewidth]{figures/errcone}\\[2pt]\small(c)
+  \end{minipage}
+  \caption{(a) The regions $Q=\mathbbm{R}^2\setminus\{(0,0)\}$, $Q^+$ and $Q^-$.
+  (b) The vectors $\bm{\alpha}$, $\bm{\beta}$, $\bm{\gamma}$ and $\bm{\omega}$ used in the
+  computation of $\Delta\Theta_{ij}$.
+  (c) The geometric problem for the estimation of angle error from
+  the error on the triple $[x,y,\sigma]$.}
+  \Description{Three panels: the half planes Q plus and Q minus; the four vectors joining the end points of two segments; a disc of radius delta around a point (x,y) with its two tangent lines from the origin.}
+  \label{fig:Qregion}
+\end{figure}
+
+\begin{lemma}\label{lemma:2}
+  Let $(x,y)$ and $(x',y')$ be two points in $\mathbbm{R}^2\setminus \{(0,0)\}$ and
+  \begin{equation*}
+x'' = xx'-yy', \qquad
+    y'' = xy'+yx'
+\end{equation*}
+  then $(x'',y'')\neq(0,0)$ and the following identity is true
+  \begin{equation}\label{eq:addarctan}
+\ARCTAN(y,x)+\ARCTAN(y',x') = \ARCTAN(y'',x'')
+     +2\pi\,\mathcal{C}(x,y,x',y',x'',y'')\,.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider the complex numbers $z=x+\mathrm{i}y$, $z'=x'+\mathrm{i}y'$ and
+$z''=zz'=x''+\mathrm{i}y''$.
+Since $|z''|=|z||z'|>0$ we have $(x'',y'')\neq(0,0)$.
+By \cref{atan2:def}, $z=R\,e^{\mathrm{i}\theta}$ and $z'=R'e^{\mathrm{i}\theta'}$ with
+$\theta=\ARCTAN(y,x)$, $\theta'=\ARCTAN(y',x')$ in $(-\pi,\pi]$, so that
+$z''=RR'e^{\mathrm{i}(\theta+\theta')}$.
+Hence $\theta+\theta'=\ARCTAN(y'',x'')+2\pi k$ for a unique integer $k$,
+and since $\theta+\theta'\in(-2\pi,2\pi]$ we have $k\in\{-1,0,1\}$.
+Write $\theta''=\ARCTAN(y'',x'')$. From the definition~\eqref{eq:sign}, the points of $Q^+$
+are those with angle in $(0,\pi]$ and the points of $Q^-$ those with angle in $(-\pi,0]$.
+There are three cases.
+\begin{itemize}
+  \item If $s(x,y)s(x',y')<0$ then $\theta$ and $\theta'$ have angles in
+        $(0,\pi]$ and $(-\pi,0]$ (or vice versa), so that
+        $\theta+\theta'\in(-\pi,\pi]$, $k=0$ and $\mathcal{C}=0$ by definition.
+  \item If both points are in $Q^+$ then $\theta+\theta'\in(0,2\pi]$.
+        If $\theta+\theta'\le\pi$ then $\theta''=\theta+\theta'\in(0,\pi]$,
+        i.e.\ $(x'',y'')\in Q^+$, $k=0$ and $\mathcal{C}=0$.
+        If $\theta+\theta'>\pi$ then $\theta''=\theta+\theta'-2\pi\in(-\pi,0]$,
+        i.e.\ $(x'',y'')\in Q^-$, $k=1$ and $\mathcal{C}=s(x,y)=+1$.
+  \item If both points are in $Q^-$ then $\theta+\theta'\in(-2\pi,0]$.
+        If $\theta+\theta'>-\pi$ then $\theta''=\theta+\theta'\in(-\pi,0]$,
+        i.e.\ $(x'',y'')\in Q^-$, $k=0$ and $\mathcal{C}=0$.
+        If $\theta+\theta'\le-\pi$ then $\theta''=\theta+\theta'+2\pi\in(0,\pi]$,
+        i.e.\ $(x'',y'')\in Q^+$, $k=-1$ and $\mathcal{C}=s(x,y)=-1$.
+\end{itemize}
+In all cases $k=\mathcal{C}(x,y,x',y',x'',y'')$. The same result can be obtained
+from the classical addition formula of the inverse tangent \cite{Abramowitz:1965,Bradford:2002}
+by a case analysis, which is longer because the cases $x=0$ and $x'=0$ must be treated apart.
+\end{proof}
+
+\Cref{lemma:2} suggests the following definition for the addition
+of two triples:
+\begin{definition}\label{triple:plus:def}
+  The sum $[x,y,\sigma]\oplus[x',y',\sigma']$ of two triples
+  $[x,y,\sigma]$ and $[x',y',\sigma']$ is the triple $[x'',y'',\sigma'']$
+  defined as:
+  \begin{equation}\label{triple:plus:eq}
+\begin{dcases}
+       x''= \alpha(xx'-yy'), \\
+       y''=\alpha(xy'+yx'),
+     \end{dcases}
+     \sigma''= \sigma+\sigma'+\mathcal{C}(s(x,y),s(x',y'),s(x'',y'')),
+     \quad
+\end{equation}
+  with $\alpha$ any positive real number and $\mathcal{C}(x,y,x',y',x'',y'')$ defined in
+  \cref{def:3}.
+\end{definition}
+For the triple introduced in \cref{triple:def} with
+addition of \cref{triple:plus:def} is trivial to
+prove the identities
+\begin{align*}
+\ANGLE{[x,y,\sigma]\oplus[x',y',\sigma']} &= \ANGLE{[x,y,\sigma]}+\ANGLE{[x',y',\sigma']},\\
+\ANGLE{[x,y,\sigma]\oplus(-[x,y,\sigma])} &= \ANGLE{[1,0,0]}=0,
+\end{align*}
+where the opposite of a triple is defined as
+\begin{equation*}
+-[x,y,\sigma] = \begin{dcases*}
+   [x,-y,-\sigma] & if $y\neq0$ or $x>0$,\\
+   [x,0,-\sigma-1] & if $y=0$ and $x<0$,
+\end{dcases*}
+\end{equation*}
+the second case being due to $\ARCTAN(0,x)=\pi$ for $x<0$, so that $-(\pi+2\pi\sigma)=\pi+2\pi(-\sigma-1)$.
+(For example $[-1,0,0]\oplus(-[-1,0,0])=[-1,0,0]\oplus[-1,0,-1]\equiv[1,0,0]$, because
+both $(-1,0)$ are in $Q^+$, the product is $(1,0)\in Q^-$, so that $\mathcal{C}=+1$ and
+$\sigma''=0-1+1=0$.)
+This suggests the definition of the subtraction
+\begin{equation*}
+{}[x,y,\sigma]\ominus[x',y',\sigma']:=[x,y,\sigma]\oplus\big(-[x',y',\sigma']\big)
+\end{equation*}
+and the following identity
+\begin{equation*}
+\ANGLE{[x,y,\sigma]\ominus[x',y',\sigma']}=\ANGLE{[x,y,\sigma]}-\ANGLE{[x',y',\sigma']},
+\end{equation*}
+follow easily.
+Finally multiplication by a scalar $w\in\mathbbm{Z}$ can be defined as
+\begin{equation*}
+w\cdot [x,y,\sigma] = \begin{dcases*}
+   [1,0,0] & for $w=0$ \\
+    \underbrace{[x,y,\sigma]\oplus [x,y,\sigma] \oplus \cdots \oplus [x,y,\sigma]}_{\textrm{$w$ times}} & for $w>0$ \\
+    \underbrace{\big(-[x,y,\sigma]\big)\oplus \cdots \oplus \big(-[x,y,\sigma]\big)}_{\textrm{$|w|$ times}} & for $w<0$
+   \end{dcases*}
+\end{equation*}
+
+% ================================================================ 3
+\section{Linking number as summation of triples}
+
+With the following lemma the contribution $\Delta\Theta_{ij}=T(\pp_i,\pp_{i+1},\qq_j,\qq_{j+1})$
+can be written in terms of a single triple $[x_{ij},y_{ij},\sigma_{ij}]$ as $\Delta\Theta_{ij}=\ANGLE{[x_{ij},y_{ij},\sigma_{ij}]}$.
+\begin{lemma}\label{lem:3}
+  Let $\pp$, $\pp'$, $\qq$ and $\qq'$ be such that
+  the segments $[\pp,\pp']$ and $[\qq,\qq']$ \textbf{do not intersect}. Then, defining
+  \begin{equation}\label{eq:abgm:def}
+  \begin{alignedat}{4}
+    \bm{\alpha} &= \qq-\pp,\quad&
+    \bm{\beta}  &= \qq-\pp',\quad&
+    \bm{\gamma} &= \qq'-\pp',\quad&
+    \bm{\omega} &= \qq'-\pp,\\
+    \talpha &= \bm{\alpha}/\norm{\bm{\alpha}},\quad&
+    \tbeta  &= \bm{\beta}/\norm{\bm{\beta}},\quad&
+    \tgamma &= \bm{\gamma}/\norm{\bm{\gamma}},\quad&
+    \tomega &= \bm{\omega}/\norm{\bm{\omega}},
+  \end{alignedat}
+  \end{equation}
+  and
+  \begin{equation}\label{eq:xy}
+\begin{dcases}
+      x\,\, = 1+\talpha\DOT\tgamma+\talpha\DOT\tbeta+\tbeta\DOT\tgamma,\\
+      y\,\, = \tbeta\DOT(\talpha\CROSS\tgamma),
+    \end{dcases}
+    \qquad
+    \begin{dcases}
+      x' = 1+\talpha\DOT\tgamma+\talpha\DOT\tomega+\tomega\DOT\tgamma, \\
+      y' = \tomega\DOT(\talpha\CROSS\tgamma),
+    \end{dcases}
+\end{equation}
+  (see \cref{fig:Qregion}(b)) it follows that $T(\pp,\pp',\qq,\qq')$ takes the form
+  \begin{equation}\label{eq:sigma2}
+\begin{gathered}
+T(\pp,\pp',\qq,\qq')=\ANGLE{[x'',y'',\sigma'']},\\[1em]
+     \sigma''=\begin{dcases*}
+       -s(x'',y'') & if $s(x'',y'')y>0$ \\
+       0 & otherwise
+    \end{dcases*}
+    \qquad
+    \begin{dcases}
+      x'' = xx'+yy', \\
+      y'' = xy'-yx',
+    \end{dcases}
+\end{gathered}
+\end{equation}
+  Finally the points $(x,y)$, $(x',y')$ and $(x'',y'')$ are all different
+  from $(0,0)$.
+\end{lemma}
+
+\begin{proof}
+  If $\pp=\pp'$ or $\qq=\qq'$ (the degenerate case) then $T(\pp,\pp',\qq,\qq')=0$, because the integrand of~\eqref{eq:Lij:sum}
+  vanishes ($\Delta\pp=\bm{0}$ or $\Delta\qq=\bm{0}$); moreover $\bm{\beta}=\bm{\alpha}$, $\bm{\omega}=\bm{\gamma}$
+  (if $\pp=\pp'$) or $\bm{\gamma}=\bm{\beta}$, $\bm{\omega}=\bm{\alpha}$ (if $\qq=\qq'$), so that each triple product in~\eqref{eq:xy}
+  has a repeated factor and $y=y'=0$. Since $x,x'>0$ when $y=y'=0$ (proved below, using only that the
+  four vectors are nonzero and that the segments do not intersect), $x''=xx'>0$, $y''=0$, $\sigma''=0$ and~\eqref{eq:sigma2} gives $0=T$.
+  Otherwise, since the segments do not intersect, no point of $\{\pp,\pp'\}$ equals a point of $\{\qq,\qq'\}$,
+  so $\pp$, $\pp'$, $\qq$ and $\qq'$ are pairwise distinct,
+  all the formulae are well defined and a simple rewriting of the formulae in
+  \cite{ZinArai:2013} and \cite{Oosterom:1983}
+  gives
+  \begin{equation*}
+T(\pp,\pp',\qq,\qq') = \theta^+ - \theta^-,
+     \qquad
+     \begin{dcases}
+       \theta^+ = \Theta(\qq-\pp,\qq-\pp',\qq'-\pp') \\
+       \theta^- = \Theta(\qq-\pp,\qq'-\pp,\qq'-\pp')
+     \end{dcases}
+\end{equation*}
+  where
+  \begin{align*}
+\Theta(\aa,\bb,\cc) &= \ARCTAN\big( y(\aa,\bb,\cc), x(\aa,\bb,\cc)\big),\\
+x(\aa,\bb,\cc) &= \norm{\aa}\norm{\bb}\norm{\cc}+
+    (\bb\DOT\cc)\norm{\aa}+
+    (\cc\DOT\aa)\norm{\bb}+
+    (\aa\DOT\bb)\norm{\cc},\\
+y(\aa,\bb,\cc) &= \aa\DOT(\bb\CROSS\cc).
+\end{align*}
+  notice that from $\ARCTAN\big( y, x ) = \ARCTAN\big( y/t, x/t )$ for any $t>0$
+  it follows
+  \begin{equation}\label{eq:scale}
+\Theta(\aa,\bb,\cc)=\Theta(\aa/\norm{\aa},\bb/\norm{\bb},\cc/\norm{\cc})
+\end{equation}
+  Using~\eqref{eq:abgm:def} and \cref{triple:plus:def} with~\eqref{eq:scale}
+  \begin{align*}
+T(\pp,\pp',\qq,\qq') &= \Theta(\bm{\alpha},\bm{\beta},\bm{\gamma})-
+    \Theta(\bm{\alpha},\bm{\omega},\bm{\gamma})\\
+ &= \Theta(\talpha,\tbeta,\tgamma)-
+    \Theta(\talpha,\tomega,\tgamma)\\
+ &= \ARCTAN\big(
+      \talpha\DOT(\tbeta\CROSS\tgamma),\;
+              1+
+              \tbeta\DOT\tgamma+
+              \tgamma\DOT\talpha+
+              \talpha\DOT\tbeta
+    \big)\\
+ &- \ARCTAN\big(
+      \talpha\DOT(\tomega\CROSS\tgamma),\;
+              1+
+              \tomega\DOT\tgamma+
+              \tgamma\DOT\talpha+
+              \talpha\DOT\tomega
+    \big)\\
+ &= \ARCTAN\big(
+      -\tbeta\DOT(\talpha\CROSS\tgamma),\;
+              1+\tbeta\DOT(\talpha+\tgamma)+
+              \tgamma\DOT\talpha
+    \big)\\
+ &+ \ARCTAN\big(
+              \tomega\DOT(\talpha\CROSS\tgamma),\;
+              1+
+              \tomega\DOT(\talpha+\tgamma)+
+              \tgamma\DOT\talpha
+    \big)\\
+ &= \ARCTAN(-y,x) + \ARCTAN(y',x')\\
+ &= \ANGLE{[x,-y,0]}+\ANGLE{[x',y',0]}\\
+ &= \ANGLE{[x'',y'',\sigma'']},
+\end{align*}
+  where $\sigma''=\mathcal{C}(x,-y,x',y',x'',y'')$ by \cref{lemma:2}, which also gives
+  $(x'',y'')\neq(0,0)$ as soon as $(x,y)\neq(0,0)\neq(x',y')$, because
+  $x''^2+y''^2=(x^2+y^2)(x'^2+y'^2)$.
+  The identity $\bm{\omega}=\bm{\gamma}-\bm{\beta}+\bm{\alpha}$ gives
+  $\bm{\omega}\DOT(\bm{\alpha}\CROSS\bm{\gamma})=-\bm{\beta}\DOT(\bm{\alpha}\CROSS\bm{\gamma})$
+  and thus, from~\eqref{eq:xy}, $y'=-y\,\norm{\bm{\beta}}/\norm{\bm{\omega}}$, so that $y$ and $y'$ vanish together
+  and have opposite signs otherwise.
+  If $y\neq0$ we have $yy'<0$, hence $s(x,-y)=s(x',y')$ and $\sigma''$ is given by~\eqref{eq:sigma2}.
+  If $y=y'=0$ the four vectors $\bm{\alpha},\bm{\beta},\bm{\gamma},\bm{\omega}$ lie in a plane through the origin
+  and we show below that $x,x'>0$; thus $x''=xx'>0$, $y''=0$, all the three $\ARCTAN$
+  terms above vanish, $\sigma''=0$ and~\eqref{eq:sigma2} holds again.
+
+  It remains to prove that $x>0$ whenever $y=0$ (which also gives $(x,y)\neq(0,0)$ when
+  the segments do not intersect; if $y\neq0$ the claim is trivial), and in the same way $x'>0$ whenever $y'=0$.
+  First, no vector $\bm{\alpha},\bm{\beta},\bm{\gamma},\bm{\omega}$ is zero, since
+  each of them is the difference of a point of $[\pp,\pp']$ and a point of $[\qq,\qq']$.
+  Next, the origin does not belong to the triangle (possibly degenerate) $\mathcal{T}=\mathrm{conv}\{\bm{\alpha},\bm{\beta},\bm{\gamma}\}$:
+  if $\bm{0}=\lambda_1\bm{\alpha}+\lambda_2\bm{\beta}+\lambda_3\bm{\gamma}$ with $\lambda_i\ge0$ and
+  $\lambda_1+\lambda_2+\lambda_3=1$ then, by~\eqref{eq:abgm:def},
+  \begin{equation*}
+(\lambda_1+\lambda_2)\,\qq+\lambda_3\,\qq' = \lambda_1\,\pp+(\lambda_2+\lambda_3)\,\pp',
+\end{equation*}
+  and both sides are convex combinations, a point of $[\qq,\qq']$ on the left and a point
+  of $[\pp,\pp']$ on the right, against the hypothesis. (The same argument with $\mathrm{conv}\{\bm{\alpha},\bm{\omega},\bm{\gamma}\}$
+  works for $x'$.)
+  Being compact and convex, $\mathcal{T}$ is strictly separated from the origin: there is a vector $\bm{e}$ with
+  $\bm{e}\DOT\bm{\alpha}$, $\bm{e}\DOT\bm{\beta}$, $\bm{e}\DOT\bm{\gamma}>0$.
+  If $y=0$ the unit vectors $\talpha,\tbeta,\tgamma$ lie in a plane through the origin and,
+  projecting $\bm{e}$ on this plane, they lie in an open half-plane. They have then polar angles
+  $\varphi_1\le\varphi_2\le\varphi_3$ with $d=\varphi_3-\varphi_1<\pi$, and, with $\psi=\varphi_2-\varphi_1\in[0,d]$,
+  \begin{align*}
+x &= 1+\cos\psi+\cos(d-\psi)+\cos d = 1+2\cos\tfrac d2\cos\big(\psi-\tfrac d2\big)+\cos d\\
+  &\ge 1+2\cos^2\tfrac d2+\cos d = 2(1+\cos d)>0,
+\end{align*}
+  because $|\psi-d/2|\le d/2<\pi/2$. Thus $(x,y)\neq(0,0)$ both if $y\ne0$ and if $y=0$,
+  and the same holds for $(x',y')$.
+\end{proof}
+
+\Cref{lem:3} is used in procedure \proc{buildAngle} of \cref{tab:link}
+which computes the angle $\Delta\Theta_{ij}$ as a triple $[x,y,\sigma]$
+using the points $\pp_i$, $\pp_{i+1}$, $\qq_j$ and $\qq_{j+1}$.
+\Cref{lem:3} is also the core for an efficient algorithm
+for the computation of $L$, summarized in the following theorem:
+\begin{theorem}\label{teo:4}
+Given $\Delta\Theta_{ij} = \ANGLE{[x_{ij},y_{ij},\sigma_{ij}]}$
+computed using \cref{lem:3}, the summation
+$[X,Y,\sigma]=\bigoplus_{i=1}^N\bigoplus_{j=1}^M [x_{ij},y_{ij},\sigma_{ij}]$
+in exact arithmetic gives $X>0$, $Y=0$ and $\sigma=L$, the linking number, i.e.
+\begin{equation*}
+{}[X,0,L]= \bigoplus_{i=1}^N\bigoplus_{j=1}^M [x_{ij},y_{ij},\sigma_{ij}]
+\end{equation*}
+\end{theorem}
+\begin{proof}
+It follows trivially from \cref{lemma:2}:
+\begin{equation*}
+2\pi L =
+  \sum_{i=1}^N\sum_{j=1}^M \ANGLE{[x_{ij},y_{ij},\sigma_{ij}]}
+  =\ANGLE{ \bigoplus_{i=1}^N\bigoplus_{j=1}^M [x_{ij},y_{ij},\sigma_{ij}] }
+\end{equation*}
+where the last summation is done using formula~\eqref{triple:plus:eq}.
+At the end of computation
+\begin{gather*}
+\bigoplus_{i=1}^N\bigoplus_{j=1}^M [x_{ij},y_{ij},\sigma_{ij}] = [X,Y,\sigma]
+  \qquad\Rightarrow\\
+  2\pi L = \ANGLE{[X,Y,\sigma]}
+  =\ARCTAN(Y,X)+2\pi\sigma
+\end{gather*}
+$L$ is an integer, so $\ARCTAN(Y,X)=2\pi(L-\sigma)$ is a multiple of $2\pi$; since $\ARCTAN(Y,X)\in(-\pi,\pi]$
+it must be $\ARCTAN(Y,X)=0$. This implies $Y=0$, $X>0$ and $\sigma=L$.
+\end{proof}
+
+% ---------------------------------------------------------------- algorithm: exact arithmetic
+\begin{algorithm}[!tb]
+\caption{Computation of linking number in \textbf{exact arithmetic}.
+         The values $x_{ij}$, $y_{ij}$, $\sigma_{ij}$ and $\Delta\Theta_{ij}$
+         are defined in \cref{lem:3}.}
+\label{tab:LINK:1}
+\begin{tcolorbox}[procbox={link$(\pp,\qq)$}]
+\begin{algorithmic}[1]
+  \State $[X,Y,L]\assign [1,0,0]$
+  \For{$i=1,2,\ldots,N$ \textbf{and} $j=1,2,\ldots,M$}
+    \State build angle $[x_{ij},y_{ij},\sigma_{ij}]$;\quad
+           $[X,Y,L]\assign[X,Y,L]\oplus[x_{ij},y_{ij},\sigma_{ij}]$
+  \EndFor
+  \State \Return $L$
+\end{algorithmic}
+\end{tcolorbox}
+\end{algorithm}
+
+\begin{algorithm}[!tb]
+\caption{Detailed procedure for the computation of the linking number
+         in exact arithmetic. Procedure \proc{buildAngle}
+         computes the angle between two segments
+         as a triple $[x,y,\sigma]$ and the sign of $(x,y)$.
+         Procedure \proc{link} computes the linking number
+         by accumulating angles stored as a triple $[X,Y,\ell]$.}
+\label{tab:link}
+\begin{tcolorbox}[procbox={buildAngle$(\pp,\pp',\qq,\qq')$}]
+\begin{algorithmic}[1]
+  \State $\bm{\alpha} \assign \qq-\pp$;\quad
+         $\bm{\beta}  \assign \qq-\pp'$;\quad
+         $\bm{\gamma} \assign \qq'-\pp'$;\quad
+         $\bm{\omega} \assign \qq'-\pp$
+  \State $\ell_\alpha \assign \norm{\bm{\alpha}}$;\quad
+         $\ell_\beta  \assign \norm{\bm{\beta}}$;\quad
+         $\ell_\gamma \assign \norm{\bm{\gamma}}$;\quad
+         $\ell_\omega \assign \norm{\bm{\omega}}$
+  \State $\bm{\alpha} \assign \bm{\alpha}/\ell_\alpha$;\quad
+         $\bm{\beta}  \assign \bm{\beta}/\ell_\beta$;\quad
+         $\bm{\gamma} \assign \bm{\gamma}/\ell_\gamma$;\quad
+         $\bm{\omega} \assign \bm{\omega}/\ell_\omega$
+  \State $\bm{t}_1  \assign \bm{\alpha}+\bm{\gamma}$;\quad
+         $\bm{t}_2  \assign \bm{\alpha}\CROSS\bm{\gamma}$;\quad
+         $t_3       \assign 1 + \bm{\alpha}\DOT\bm{\gamma}$
+  \State $x_1       \assign t_3+\bm{\beta}\DOT\bm{t}_1$;\quad
+         $y_1       \assign \bm{\beta}\DOT\bm{t}_2$;\quad
+         $x_2       \assign t_3+\bm{\omega}\DOT\bm{t}_1$;\quad
+         $y_2       \assign \bm{\omega}\DOT\bm{t}_2$
+  \State $x         \assign x_1x_2+y_1y_2$;\quad
+         $y         \assign x_1y_2-y_1x_2$
+  \State \kw{if} $y>0$ \OR ($y=0$ \AND $x<0$) \kw{then} $s\assign 1$ \kw{else} $s\assign -1$
+  \State \kw{if} $s\,y_1>0$ \kw{then} $\sigma\assign-s$ \kw{else} $\sigma\assign 0$
+  \State \Return $x,y,\sigma,s$
+\end{algorithmic}
+\end{tcolorbox}
+\begin{tcolorbox}[procbox={link$(\pp,\qq)$}]
+\begin{algorithmic}[1]
+  \State $[X,Y,\ell]\assign [1,0,0];\quad S\assign-1$
+  \For{$i=1,2,\ldots,N$}
+    \For{$j=1,2,\ldots,M$}
+      \State $x,y,\sigma,s\assign\proc{buildAngle}(\pp_i,\pp_{i+1},\qq_j,\qq_{j+1})$
+      \State $x'\assign Xx-Yy$;\quad
+             $y'\assign Xy+Yx$;\quad
+             $\ell\assign\ell+\sigma$
+      \State \kw{if} $y'>0$ \OR ($y'=0$ \AND $x'<0$) \kw{then} $s'\assign 1$ \kw{else} $s'\assign -1$
+      \State \kw{if} $Ss>0$ \AND $Ss'<0$ \kw{then} $\ell\assign\ell-s'$
+      \State \kw{if} $y'=0$ \kw{then} $X\assign\mathrm{sign}(x')$;\quad $Y\assign 0$
+      \State \kw{else if} $x'=0$ \kw{then} $X\assign 0$;\quad $Y\assign\mathrm{sign}(y')$
+      \State \kw{else} decompose $x'=m\cdot 2^e$, $y'=n\cdot 2^f$
+             with $\abs{m},\abs{n}\in[\tfrac12,1)$,
+             set $h\assign\max\{e,f\}$,
+             $X\assign m\cdot 2^{e-h}$, $Y\assign n\cdot 2^{f-h}$;
+             \kw{if} $X^2+Y^2>1$ \kw{then} $X\assign X/2$;\quad $Y\assign Y/2$
+      \State $S\assign s'$
+    \EndFor
+  \EndFor
+  \State \Return $\ell$
+\end{algorithmic}
+\end{tcolorbox}
+\end{algorithm}
+
+\Cref{teo:4} suggests a simple algorithm for the computation of the linking number, which
+is sketched in \cref{tab:LINK:1}, while \cref{tab:link}
+contains the pseudocode of the complete algorithm.
+In conclusion, from \cref{teo:4} no evaluation of $\ARCTAN(y,x)$ is necessary
+in the computation of the linking number.
+In practice, starting from $(X,Y)=(1,0)$,
+the application of formula~\eqref{triple:plus:eq} for each pair
+of vectors yields a final vector whose angle is
+the sum of all the angles.
+There is the need to keep track of the rotations that cross the
+negative $x$-axis, i.e.\ $y=0$ and $x<0$.
+At the end of the computation in exact arithmetic
+$(X,Y)=(d,0)$ with $d>0$ and, thus, $\ARCTAN(0,d)=0$.
+The linking number is given by counting (with sign) the number
+of times the rotations cross the negative $x$-axis.
+
+Using floating point arithmetic, at the end of the summation $(X,Y)=(d,\kappa)$.
+If the accumulated error is limited then $d>0$ and the ratio $\kappa/d$ is expected to be small.
+In any case there is no trivial way to guarantee that the accumulated angle error is less than $\pi/2$.
+The important question when using floating point arithmetic
+is how many segments can be used for the computation of the linking number
+before the accumulated error invalidates the result.
+
+% ================================================================ 4
+\section{Angle triples summation and subtraction with floating point noise}
+
+Here the computation of the linking number in the presence of rounding errors is considered.
+For the estimates the following model is assumed for floating point arithmetic.
+
+\begin{assumption}\label{ass:1}
+\predisplaypenalty=0 % allow the box to break before the display
+Floating-point numbers are assumed to be stored in the form $\pm\mu\cdot2^\nu$,
+where $\nu$ is called the exponent, and $\mu$, with a value in $[1,2)$,
+is called the mantissa.
+For each input quantity $x$, $\FLOAT{x}$ denotes its floating-point approximation.
+In general $\FLOAT{\cdot}$ is the floating-point approximation for an operation.
+The approximations due to input quantization and rounding are modeled as follows~\cite{Higham:2002,Jeannerod:2013}:
+\begin{equation}\label{eq:fp}
+\begin{gathered}
+\FLOAT{x} = x(1+\beta),\quad
+  \FLOAT{x\circ y} = (x\circ y)(1+\beta)= \dfrac{x\circ y}{1+\beta'},\\
+  \FLOAT{\sqrt{x}} = \sqrt{x}\,(1+\beta)=\dfrac{\sqrt{x}}{1+\beta'},\quad
+  \abs{\beta},\abs{\beta'} \leq \umach,
+\end{gathered}
+\end{equation}
+where $\circ\in \{+, -, \cdot,/ \}$ and $\umach$ is the unit roundoff, i.e.\ $\umach=2^{-24}\approx5.96\cdot10^{-8}$
+for IEEE single precision and $\umach=2^{-53}\approx1.11\cdot10^{-16}$ for IEEE double precision
+(with rounding to nearest).
+\textbf{In the following estimates $\umach \leq 10^{-7}$ is assumed, and overflow and underflow are excluded.}
+\end{assumption}
+
+Due to rounding error the angles $\Delta\Theta_{ij} = \ANGLE{[x_{ij},y_{ij},\sigma_{ij}]}$
+are approximated with $\widetilde{\Delta\Theta_{ij}} = \ANGLE{[\tx_{ij},\ty_{ij},\tsigma_{ij}]}$ which correspond to
+an approximated angle $\widetilde{\Delta\Theta_{ij}}=\Delta\Theta_{ij}+\delta\Theta_{ij}$.
+Analogously, the summation of triples satisfies
+\begin{gather*}
+\theta + \theta' =
+   \ANGLE{[x,y,\sigma]\oplus [x',y',\sigma']}
+   =
+   \ANGLE{[x'',y'',\sigma'']}=\theta'',
+   \\{}
+   [x'',y'',\sigma'']=[x,y,\sigma]\oplus [x',y',\sigma']
+\end{gather*}
+but in the presence of rounding errors the exact triple $[x'',y'',\sigma'']$
+is only approximated by the computed triple $[\tx'',\ty'',\tsigma'']$, which satisfies
+\begin{equation*}
+\theta'' + \delta\theta'' =
+   \ANGLE{[\tx'',\ty'',\tsigma'']},
+\end{equation*}
+where $\delta\theta''$ is the term due to floating point computation.
+The floating point summation of the triples is thus equivalent
+to the following angles summation:
+\begin{align*}
+\tL &= \dfrac{1}{2\pi}
+  \FLOAT{
+  \sum_{i=1}^N\sum_{j=1}^M
+  \Delta\Theta_{ij}}
+  =
+  \dfrac{1}{2\pi}
+  \sum_{i=1}^N\sum_{j=1}^M
+  \left(\Delta\Theta_{ij}+\delta\Theta_{ij}+\delta\theta_{ij}\right)\\
+ &= L +
+  \dfrac{1}{2\pi}\sum_{i=1}^N\sum_{j=1}^M \left(\delta\Theta_{ij}+\delta\theta_{ij}\right)
+\end{align*}
+if the error in triple formation $\delta\Theta_{ij}$ can be bounded for
+example $\abs{\delta\Theta_{ij}} \leq c_1$ and the errors in
+triple summation $\delta\theta_{ij}$ can also be bounded for
+example by $\abs{\delta\theta_{ij}} \leq c_2$, then
+the difference of exact and approximated linking number satisfies:
+\begin{equation}\label{eq:c1:c2}
+\abs{L-\tL} \leq
+  \dfrac{1}{2\pi}\sum_{i=1}^N\sum_{j=1}^M \left(\abs{\delta\theta_{ij}}+\abs{\delta\Theta_{ij}}\right)
+  \leq \dfrac{NM}{2\pi}(c_1+c_2)
+\end{equation}
+Thus, if $c_1$ and $c_2$ are known, the condition $NM<\pi/(c_1+c_2)$
+implies $\abs{L-\tL}<1/2$ and is a sufficient condition for the exact computation
+of the linking number with floating point arithmetic (the integer $L$ is the one nearest to $\tL$).
+The algorithms below use the more restrictive threshold $NM(c_1+c_2)<\pi/2$, i.e.\ a total angle error
+smaller than $\pi/2$. This leaves a safety factor of two with respect to the condition
+needed by~\eqref{eq:c1:c2}, and guarantees moreover that the final point $(X,Y)$ lies in the half plane $X>0$,
+as in exact arithmetic (\cref{teo:4}).
+
+An estimate of the constant $c_1\leq 75.9 \umach$ is given by
+\cref{lem:14} when $\pp_i$, $\pp_{i+1}$, $\qq_j$ and $\qq_{j+1}$ satisfy
+\begin{equation}\label{eq:strict:cond}
+\begin{gathered}
+\norm{\pp_i-\pp_{i+1}}
+  \leq C_{ij},
+  \qquad
+  \norm{\qq_j-\qq_{j+1}}
+  \leq
+  C_{ij},
+  \\
+  C_{ij} =
+  \min\left\{
+       \norm{\qq_j-\pp_i},
+       \norm{\qq_j-\pp_{i+1}},
+       \norm{\qq_{j+1}-\pp_i},
+       \norm{\qq_{j+1}-\pp_{i+1}}
+  \right\}
+\end{gathered}
+\end{equation}
+while the constant $c_2 \leq 2.829 \umach$ is given by \cref{lem:8}.
+Condition~\eqref{eq:strict:cond} is not too restrictive because it
+can be obtained by splitting the segments. However, it is more practical
+to use the a posteriori error given by \cref{lem:13}:
+\begin{equation}\label{eq:dynamic:cond}
+\begin{gathered}
+\abs{\delta\Theta_{ij}}\leq
+     \left( 2.829 +
+     \dfrac{\delta'}{\sqrt{R^2-(\delta'\umach)^2}}+
+     \dfrac{\delta'}{\sqrt{(R')^2-(\delta'\umach)^2}}
+     \right) \umach,
+     \qquad \delta'=54.80\,(1+2.001\umach),
+     \\
+     R = \FLOAT{\sqrt{x_1^2+y_1^2}},\quad
+     R' = \FLOAT{\sqrt{x_2^2+y_2^2}},
+\end{gathered}
+\end{equation}
+where $(x_1,y_1)$ and $(x_2,y_2)$ are the floating point values of $(x,y)$ and $(x',y')$ of
+formula~\eqref{eq:xy} computed by procedure \proc{buildAngle} of \cref{tab:link:rec}.
+The bound holds when the guard on the branch cut of $\ARCTAN$ and the test $\min\{R,R'\}>\delta'\umach$ of that procedure
+are satisfied (otherwise the procedure returns \FAIL).
+Combining estimate~\eqref{eq:dynamic:cond} with the estimate of \cref{lem:8}
+it is possible to compute an upper bound of the uncertainty of the linking number
+after its numerical computation.
+The error quantities themselves ($\varepsilon$, $\delta'$ and the accumulated $E$ of the algorithms below) are evaluated in
+ordinary floating point arithmetic, not with upward directed rounding, so their own rounding errors are not
+rigorously accounted for in the lemmata of the appendix; they are absorbed by the slack of the constants,
+which are rounded up (e.g.\ $2.829>2\sqrt2$ and $54.80>\sqrt{50.03^2+22.35^2}$), a margin of relative size $10^{-4}$,
+much larger than the relative rounding error $O(\umach)\leq10^{-7}$ of those quantities.
+
+% ---------------------------------------------------------------- algorithm: floating point
+\begin{algorithm}[!tb]
+\caption{Procedure \proc{buildAngle} in floating point arithmetic.
+         It computes the angle between two segments
+         as a triple $[x,y,\sigma]$, the sign of $(x,y)$
+         and an upper bound $\varepsilon\umach$ of the angle error, or returns \FAIL\
+         if the data do not allow a certified computation.
+         The thresholds $\tau_x,\tau_y$ keep the computed intermediate points away from the
+         branch cut of $\ARCTAN$ (\cref{lem:11,lem:12}) and $\delta'$ is the constant of \cref{lem:13};
+         the reference implementation uses the more conservative thresholds
+         $57.515\,\mathrm{eps}$ and $20.257\,\mathrm{eps}$ with $\mathrm{eps}=2\umach$.}
+\label{tab:link:rec}
+\small\linespread{1.05}\selectfont
+\begin{tcolorbox}[procbox={buildAngle$(\pp,\pp',\qq,\qq')$}]
+\begin{algorithmic}[1]
+  \State $\bm{\alpha} \assign \qq-\pp$;\quad
+         $\bm{\beta}  \assign \qq-\pp'$;\quad
+         $\bm{\gamma} \assign \qq'-\pp'$;\quad
+         $\bm{\omega} \assign \qq'-\pp$
+  \State $\ell_\alpha \assign \norm{\bm{\alpha}}$;\quad
+         $\ell_\beta  \assign \norm{\bm{\beta}}$;\quad
+         $\ell_\gamma \assign \norm{\bm{\gamma}}$;\quad
+         $\ell_\omega \assign \norm{\bm{\omega}}$
+  \State \kw{if} $\min\{\ell_\alpha,\ell_\beta,\ell_\gamma,\ell_\omega\}=0$ \kw{then} \Return \FAIL
+  \State $\bm{\alpha} \assign \bm{\alpha}/\ell_\alpha$;\quad
+         $\bm{\beta}  \assign \bm{\beta}/\ell_\beta$;\quad
+         $\bm{\gamma} \assign \bm{\gamma}/\ell_\gamma$;\quad
+         $\bm{\omega} \assign \bm{\omega}/\ell_\omega$
+  \State $\bm{t}_1  \assign \bm{\alpha}+\bm{\gamma}$;\quad
+         $\bm{t}_2  \assign \bm{\alpha}\CROSS\bm{\gamma}$;\quad
+         $t_3       \assign 1 + \bm{\alpha}\DOT\bm{\gamma}$
+  \State $x_1       \assign t_3+\bm{\beta}\DOT\bm{t}_1$;\quad
+         $y_1       \assign \bm{\beta}\DOT\bm{t}_2$;\quad
+         $x_2       \assign t_3+\bm{\omega}\DOT\bm{t}_1$;\quad
+         $y_2       \assign \bm{\omega}\DOT\bm{t}_2$
+  \State $\tau_x\assign 50.03\,\umach$;\quad $\tau_y\assign 22.35\,\umach$
+         \Comment{branch cut guard, \cref{lem:11,lem:12}}
+  \State \kw{unless} $(\abs{y_1}>\tau_y$ \OR $x_1>\tau_x)$ \AND
+         $(\abs{y_2}>\tau_y$ \OR $x_2>\tau_x)$ \kw{then} \Return \FAIL
+  \State $x         \assign x_1x_2+y_1y_2$;\quad
+         $y         \assign x_1y_2-y_1x_2$
+  \State \kw{if} $y>0$ \OR ($y=0$ \AND $x<0$) \kw{then} $s\assign 1$ \kw{else} $s\assign -1$
+  \State \kw{if} $y_1<0$ \kw{then} $s_1\assign 1$ \kw{else} $s_1\assign -1$;\quad
+         \kw{if} $y_2>0$ \kw{then} $s_2\assign 1$ \kw{else} $s_2\assign -1$
+         \Comment{$s_1=s(x_1,-y_1)$ and $s_2=s(x_2,y_2)$, since $y_i=0\Rightarrow x_i>0$ by the guard}
+  \State \kw{if} $s_1s_2>0$ \AND $s_1s<0$ \kw{then} $\sigma\assign s_1$ \kw{else} $\sigma\assign 0$
+         \Comment{$\sigma=\mathcal{C}(s_1,s_2,s)$, \cref{def:3}; compute error bound using \cref{lem:13}}
+  \State $R\assign\sqrt{x_1^2+y_1^2}$;\quad $R'\assign\sqrt{x_2^2+y_2^2}$;\quad
+         $\delta'\assign 54.80\,(1+2.001\,\umach)$
+  \State \kw{unless} $\min\{R,R'\}>\delta'\umach$ \kw{then} \Return \FAIL
+         \Comment{a NaN fails every comparison, hence \FAIL}
+  \State $\varepsilon\assign 2.829 + \delta'/\sqrt{R^2-(\delta'\umach)^2}
+          + \delta'/\sqrt{R'^2-(\delta'\umach)^2}$
+  \State \Return $x,y,\sigma,s,{\color{LKcoral}\varepsilon}$
+\end{algorithmic}
+\end{tcolorbox}
+\end{algorithm}
+
+\begin{algorithm}[!tb]
+\caption{Procedure \proc{link} in floating point arithmetic.
+         It computes the linking number
+         by accumulating angles stored as a triple $[X,Y,\ell]$ and
+         accumulates the error bound, as a multiple of the unit roundoff $\umach$,
+         split into an integer part $I$ and a fractional part $R_{\mathrm{err}}$.
+         When $I\geq I_{\max}$ the accumulated error
+         may exceed the required precision and the algorithm returns \FAIL.
+         A similar procedure is used for the computation
+         of the writhe number (\cref{tab:writhe}).}
+\label{tab:link:fp}
+\small\linespread{1.05}\selectfont
+\begin{tcolorbox}[procbox={link$(\pp,\qq)$}]
+\begin{algorithmic}[1]
+  \State $[X,Y,\ell]\assign [1,0,0];\quad S\assign-1;\quad I\assign 0;\quad R_{\mathrm{err}}\assign 0;\quad I_{\max}\assign\lfloor\pi/(2\umach)\rfloor$
+         \Comment{$I$ is a 64-bit integer}
+  \For{$i=1,2,\ldots,N$}
+    \For{$j=1,2,\ldots,M$}
+      \State $r\assign\proc{buildAngle}(\pp_i,\pp_{i+1},\qq_j,\qq_{j+1})$;\quad
+             \kw{if} $r=\FAIL$ \kw{then} \Return \FAIL
+      \State $x,y,\sigma,s,{\color{LKcoral}\varepsilon}\assign r$
+      \State $x'\assign Xx-Yy$;\quad
+             $y'\assign Xy+Yx$;\quad
+             $\ell\assign\ell+\sigma$
+      \State \kw{if} $y'>0$ \OR ($y'=0$ \AND $x'<0$) \kw{then} $s'\assign 1$ \kw{else} $s'\assign -1$
+      \State \kw{if} $Ss>0$ \AND $Ss'<0$ \kw{then} $\ell\assign\ell-s'$
+      \State \kw{if} $y'=0$ \kw{then} $X\assign\mathrm{sign}(x')$;\quad $Y\assign 0$
+      \State \kw{else if} $x'=0$ \kw{then} $X\assign 0$;\quad $Y\assign\mathrm{sign}(y')$
+      \State \kw{else} decompose $x'=m\cdot 2^{k_x}$, $y'=n\cdot 2^{k_y}$
+             with $\abs{m},\abs{n}\in[\tfrac12,1)$,
+             set $h\assign\max\{k_x,k_y\}$,
+             $X\assign m\cdot 2^{k_x-h}$, $Y\assign n\cdot 2^{k_y-h}$;
+             \kw{if} $X^2+Y^2>1$ \kw{then} $X\assign X/2$;\quad $Y\assign Y/2$
+      \State $S\assign s'$
+      \State $E\assign {\color{LKcoral}\varepsilon}+2.829+R_{\mathrm{err}}$;\quad
+             $I\assign I+\lfloor E\rfloor$;\quad
+             $R_{\mathrm{err}}\assign E-\lfloor E\rfloor$
+             \Comment{Error upper bound $\leq (I+R_{\mathrm{err}})\umach$}
+      \State \kw{unless} $I<I_{\max}$ \kw{then} \Return \FAIL
+             \Comment{error bound too large or NaN}
+    \EndFor
+  \EndFor
+  \State \Return $\ell$
+\end{algorithmic}
+\end{tcolorbox}
+\end{algorithm}
+
+\begin{algorithm}[!tb]
+\caption{Computation of the writhe number with error bound, built from procedure
+         \proc{buildAngle} of \cref{tab:link:rec}.
+         Each unordered pair of non adjacent segments is visited once and, by
+         property~1 of $T$, the double integral of $W(\pp)=L(\pp,\pp)$ counts it twice,
+         hence the returned writhe is $2\left(\ell+\ARCTAN(Y,X)/(2\pi)\right)$.}
+\label{tab:writhe}
+\small\linespread{1.05}\selectfont
+\begin{tcolorbox}[procbox={writhe$(\pp)$}]
+\begin{algorithmic}[1]
+  \State $[X,Y,\ell]\assign [1,0,0];\quad S\assign-1;\quad I\assign 0;\quad R_{\mathrm{err}}\assign 0;\quad I_{\max}\assign\lfloor\pi/(2\umach)\rfloor$
+  \For{$i=1,2,\ldots,N-2$}
+    \For{$j=i+2,i+3,\ldots,N$ \textbf{with} $(i,j)\neq(1,N)$}
+      \State $r\assign\proc{buildAngle}(\pp_i,\pp_{i+1},\pp_j,\pp_{j+1})$;\quad
+             \kw{if} $r=\FAIL$ \kw{then} \Return \FAIL
+      \State $x,y,\sigma,s,{\color{LKcoral}\varepsilon}\assign r$
+      \State $x'\assign Xx-Yy$;\quad
+             $y'\assign Xy+Yx$;\quad
+             $\ell\assign\ell+\sigma$
+      \State \kw{if} $y'>0$ \OR ($y'=0$ \AND $x'<0$) \kw{then} $s'\assign 1$ \kw{else} $s'\assign -1$
+      \State \kw{if} $Ss>0$ \AND $Ss'<0$ \kw{then} $\ell\assign\ell-s'$
+      \State \kw{if} $y'=0$ \kw{then} $X\assign\mathrm{sign}(x')$;\quad $Y\assign 0$
+      \State \kw{else if} $x'=0$ \kw{then} $X\assign 0$;\quad $Y\assign\mathrm{sign}(y')$
+      \State \kw{else} decompose $x'=m\cdot 2^{k_x}$, $y'=n\cdot 2^{k_y}$
+             with $\abs{m},\abs{n}\in[\tfrac12,1)$,
+             set $h\assign\max\{k_x,k_y\}$,
+             $X\assign m\cdot 2^{k_x-h}$, $Y\assign n\cdot 2^{k_y-h}$;
+             \kw{if} $X^2+Y^2>1$ \kw{then} $X\assign X/2$;\quad $Y\assign Y/2$
+      \State $S\assign s'$
+      \State $E\assign {\color{LKcoral}\varepsilon}+2.829+R_{\mathrm{err}}$;\quad
+             $I\assign I+\lfloor E\rfloor$;\quad
+             $R_{\mathrm{err}}\assign E-\lfloor E\rfloor$
+      \State \kw{unless} $I<I_{\max}$ \kw{then} \Return \FAIL
+    \EndFor
+  \EndFor
+  \State \Return $\bigl[\,2\bigl(\ell+\ARCTAN(Y,X)/(2\pi)\bigr),\;(I+R_{\mathrm{err}})\umach/\pi\,\bigr]$
+\end{algorithmic}
+\end{tcolorbox}
+\end{algorithm}
+
+The algorithm of \cref{tab:link:rec,tab:link:fp}, which computes the linking number with a rigorous
+upper bound of the error, is built using \cref{lem:8,lem:13} (and \cref{lem:14} for the a priori bound).
+It returns \FAIL\ whenever the certification is not possible, and otherwise the
+accumulated bound $(I+R_{\mathrm{err}})\umach$ is smaller than $\pi/2$, so that the computed linking number is exact.
+In exact arithmetic $y_1y_2\leq0$ and the rule for $\sigma$ in \proc{buildAngle} reduces to
+$\sigma=-s$ if $s\,y_1>0$, and $\sigma=0$ otherwise, as in \cref{tab:link};
+the general rule $\sigma=\mathcal{C}(s_1,s_2,s)$ is used in floating point arithmetic because, for nearly coplanar segments,
+the computed $y_1$ and $y_2$ may have the same sign.
+
+\begin{remark}\label{rem:hypot}
+   The reference C++ implementation of \proc{buildAngle} computes the norms of step~2 with nested \texttt{hypot} calls,
+   not with the formula $\FLOAT{\sqrt{a^2+b^2+c^2}}$ of \cref{lem:9}.
+   Under the model of at most $1$ ulp of error per \texttt{hypot} call, i.e.\ about $4\umach$ for a norm in $\mathbbm{R}^3$
+   (two calls) instead of $2.501\umach$ (\cref{cor:6}), the thresholds
+   of the analysis become approximately $59.0\umach$ for $\tau_x$, $26.8\umach$ for $\tau_y$ and $67.6/R$ for the error term
+   (in place of $50.03\umach$, $22.35\umach$ and $54.80/R$).
+   The thresholds of the code, with $\mathrm{eps}=2\umach$, still dominate them:
+   $\tau_x=115\umach\geq59.0\umach$, $\tau_y=40.5\umach\geq26.8\umach$ and error term $115/R\geq67.6/R$
+   (e.g.\ $57.516\,\mathrm{eps}/R$).
+   Moreover the code requires $\min\{R,R'\}\geq181/I_{\max}\approx115\umach$, which is larger than $\delta'\umach$.
+\end{remark}
+
+\begin{remark}
+   The constants $C_{ij}$ of equation~\eqref{eq:strict:cond} can be bounded as
+   \begin{equation*}
+C_{ij} \geq \min_{i=1}^N\min_{j=1}^M\norm{\pp_i-\qq_j} = d
+\end{equation*}
+   where $d$ is the minimum distance between the vertices of the two polygons.
+   If $\ell$, the maximum segment length
+   \begin{equation*}
+\ell = \max\left\{
+        \max_{i=1}^N\norm{\pp_i-\pp_{i+1}},
+        \max_{j=1}^M\norm{\qq_j-\qq_{j+1}}
+        \right\}
+\end{equation*}
+   satisfies $\ell\leq d$, the conditions of \cref{lem:14} are satisfied for all $i$ and $j$,
+   and the total error due to angle approximation and summation from \cref{lem:8} becomes
+   \begin{equation*}
+\textrm{Err} \leq NM\,(75.9+2.829)\,\umach=NM\,78.729\,\umach .
+\end{equation*}
+   To ensure that the computation
+   produces a correct linking number the upper bound of the error must be less than $\pi/2$, which holds if
+   \begin{equation*}
+NM < \dfrac{\pi}{2\cdot 78.729\,\umach}\approx\dfrac{0.01995}{\umach},
+\quad\text{e.g.}\quad
+NM<\dfrac{0.0199}{\umach}.
+\end{equation*}
+   If the computation is performed in IEEE 754 double precision, $\umach=2^{-53}\approx 1.11\,10^{-16}$, and $N\approx M$, then
+   $NM<1.79\,10^{14}$ and
+   the maximum number of segments by curve is $N \approx M \approx 1.33\,10^{7}$
+   (with the more conservative value $\umach=2^{-52}\approx 2.22\,10^{-16}$ one gets $NM<8.96\,10^{13}$ and $N \approx M \approx 9.4\,10^{6}$),
+   while in single precision $\umach=2^{-24}\approx 5.96\,10^{-8}$ one has
+   $NM<3.33\,10^{5}$ and $N \approx M \approx 577$.
+   However these estimates are upper bounds on the error; in practice the linking number
+   is computed exactly for curves with more segments.
+\end{remark}
+
+% ================================================================ 5
+\section{Extension of the computation of the linking number to chains}
+
+Given points $\{\pp_k\}_{k=1}^{K}$, an oriented segment is a pair $e_{ij}=[\pp_i,\pp_j]$
+going from $\pp_i$ to $\pp_j$,
+and a chain is a formal summation
+\begin{equation*}
+\mathcal{K} = \sum_{(i,j)\in \mathcal{E}} w_{ij} e_{ij}, \qquad w_{ij}\in\mathbbm{Z}.
+\end{equation*}
+The boundary operator $\partial$ is the linear operator that maps a segment to the formal
+$0$-chain $\partial e_{ij} = \partial[\pp_i,\pp_j]=[\pp_j]-[\pp_i]$, where $[\pp_k]$ is the formal symbol of the vertex $\pp_k$.
+A generalized closed loop is a chain with no boundary, i.e.\ $\partial\mathcal{K}=0$ where
+\begin{equation*}
+\partial\mathcal{K}
+  = \partial\sum_{(i,j)\in \mathcal{E}} w_{ij} e_{ij}
+  = \sum_{(i,j)\in \mathcal{E}} w_{ij} \partial e_{ij}
+  =\sum_{(i,j)\in \mathcal{E}} w_{ij} \big([\pp_j]-[\pp_i]\big).
+\end{equation*}
+Equivalently, at each vertex the sum of the weights of the incoming segments equals the sum of the weights
+of the outgoing ones. A closed polygon is the case $w_{i,i+1}=1$.
+Let
+   $\mathcal{L}_1 = \sum_{(i,j)\in \mathcal{E}_1} w^{(1)}_{ij}e_{ij}$ and
+   $\mathcal{L}_2 = \sum_{(k,l)\in \mathcal{E}_2} w^{(2)}_{kl}e_{kl}$
+be two generalized closed loops with disjoint supports, i.e.\ every segment of $\mathcal{E}_1$
+is disjoint from every segment of $\mathcal{E}_2$.
+Their linking number is defined as
+\begin{equation*}
+L(\mathcal{L}_1 ,\mathcal{L}_2)=
+   \dfrac{1}{2\pi}\sum_{(i,j)\in \mathcal{E}_1}
+   \sum_{(k,l)\in \mathcal{E}_2}w^{(1)}_{ij}w^{(2)}_{kl}T(\pp_i,\pp_j,\pp_k,\pp_l).
+\end{equation*}
+As for the simple linking number, $T(\pp_i,\pp_j,\pp_k,\pp_l) = \ANGLE{[x_{ijkl},y_{ijkl},\sigma_{ijkl}]}$
+by \cref{lem:3}, and
+\begin{equation*}
+L(\mathcal{L}_1 ,\mathcal{L}_2)=
+   \dfrac{1}{2\pi}\ANGLE{ \bigoplus_{(i,j)\in \mathcal{E}_1}
+           \bigoplus_{(k,l)\in \mathcal{E}_2}w^{(1)}_{ij}w^{(2)}_{kl}\cdot[x_{ijkl},y_{ijkl},\sigma_{ijkl}]}.
+\end{equation*}
+This formula extends the numerical computation of the linking number
+to pairs of general closed chains with integer weights.
+The extension of the upper bound for the error is straightforward and not
+discussed further.
+
+% ================================================================ appendix
+\appendix
+\section{Proofs of lemmata}
+
+Throughout this appendix \cref{ass:1} is in force, i.e.\ the rounding model~\eqref{eq:fp} holds with
+$\umach\leq10^{-7}$, and neither overflow nor underflow occurs.
+We write $\gamma_k=k\umach/(1-k\umach)$; vectors are in $\mathbbm{R}^3$ with the Euclidean norm and,
+for a diagonal matrix $\bm{D}$, $\norm{\bm{D}}_\infty$ is the largest absolute value of its diagonal entries.
+For floating point arithmetic the following lemmas are true.
+
+\begin{lemma}\label{lem:5}
+  Let $a_i$ and $b_i$, $i=1,2,\ldots,n$, be floating point numbers. Then
+  \begin{enumerate}
+  \item if $(n-1)\umach<1$,
+    $\displaystyle\abs{\FLOAT{a_1+a_2+\cdots+a_n}-(a_1+a_2+\cdots+a_n)}
+     \leq \gamma_{n-1}\sum_{i=1}^n\abs{a_i}$;
+  \item if $n\umach<1$,
+    $\displaystyle\abs{\FLOAT{a_1b_1+a_2b_2+\cdots+a_nb_n}-(a_1b_1+a_2b_2+\cdots+a_nb_n)}
+     \leq n\umach\sum_{i=1}^n\abs{a_i}\abs{b_i}$;
+  \item if $n\umach<1$,
+    $\FLOAT{a_1^2+a_2^2+\cdots+a_n^2}
+     = (a_1^2+a_2^2+\cdots+a_n^2)(1+\xi)$,
+     with $\abs{\xi}\leq n\umach$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  Point 1 is the classical bound for recursive summation, see \cite[Section~4.2]{Higham:2002}.
+  Point 2 is \cite[Theorem~4.2]{Jeannerod:2013}.
+  Point 3 follows from point 2 with $b_i=a_i$, because $\sum_i\abs{a_i}\abs{a_i}=\sum_ia_i^2$.
+\end{proof}
+Points 1 and 2 are stated in absolute form on purpose: because of cancellation
+the corresponding relative bounds do not hold in general.
+
+\begin{corollary}\label{cor:6}
+  Let $n\in\{2,3\}$ and $a_1,\ldots,a_n$ floating point numbers not all zero. Then
+  \begin{equation*}
+\FLOAT{\sqrt{a_1^2+a_2^2+\cdots+a_n^2}}
+     = \sqrt{a_1^2+a_2^2+\cdots+a_n^2}\,(1+\xi),
+     \qquad \abs{\xi}\leq\left(1+\dfrac{n}{2}+10^{-3}\right)\umach .
+\end{equation*}
+\end{corollary}
+\begin{proof}
+  By \cref{lem:5} point 3 and by~\eqref{eq:fp}, the computed value is
+  $\sqrt{S}\,(1+\beta)\sqrt{1+\zeta}$ with $S=a_1^2+\cdots+a_n^2$, $\abs{\beta}\leq\umach$ and $\abs{\zeta}\leq n\umach$.
+  The factor $f=(1+\beta)\sqrt{1+\zeta}$ satisfies
+  \begin{align*}
+f-1 &\leq (1+\umach)\sqrt{1+n\umach}-1\leq(1+\umach)\left(1+\dfrac{n\umach}{2}\right)-1
+      =\left(1+\dfrac n2\right)\umach+\dfrac n2\umach^2,\\
+1-f &\leq 1-(1-\umach)\sqrt{1-n\umach}\leq 1-(1-\umach)\left(1-\dfrac{n\umach}{2}-\dfrac{(n\umach)^2}{2}\right)
+      \leq\left(1+\dfrac n2\right)\umach+\dfrac{n^2}{2}\umach^2,
+\end{align*}
+  where we used $1-t/2-t^2/2\leq\sqrt{1-t}$ for $t\in[0,1/2]$.
+  Since $n^2\umach/2\leq 4.5\cdot10^{-7}\leq10^{-3}$ the thesis follows.
+\end{proof}
+
+\begin{lemma}\label{lem:7}
+  Let $\Omega\subset\mathbbm{R}^2\setminus\{(0,0)\}$ be open and
+  $\vartheta:\Omega\to\mathbbm{R}$ a continuous determination of the angle,
+  i.e.\ $(\cos\vartheta(P),\sin\vartheta(P))=P/\norm{P}$ for all $P\in\Omega$.
+  Let $P,\widetilde P\in\Omega$ with $\norm{P-\widetilde P}\leq\delta<R=\norm{P}$ and
+  assume that the segment $[P,\widetilde P]$ is contained in $\Omega$. Then
+  \begin{equation}\label{eq:R:stima}
+\abs{\vartheta(P)-\vartheta(\widetilde P)}\leq \dfrac{\delta}{\sqrt{R^2-\delta^2}}.
+\end{equation}
+  In particular this holds for $\vartheta=\ARCTAN(y,x)$ on $\Omega=\mathbbm{R}^2\setminus K$,
+  $K=\{(t,0):t\leq0\}$, hence for any two points whose segment does not meet the branch cut $K$
+  (for instance for two points of a common open half plane among $\{y>0\}$, $\{y<0\}$ and $\{x>0\}$, which are convex and disjoint from $K$).
+\end{lemma}
+\begin{proof}
+  Let $\alpha=\arcsin(\delta/R)\in[0,\pi/2)$ (see \cref{fig:Qregion}(c)).
+  If $Z$ is a point with $\norm{Z-P}\leq\delta$ and $\varphi\in[0,\pi]$ is the angle between $Z$ and $P$ seen from the origin,
+  then $\varphi<\pi/2$, otherwise $\norm{Z-P}^2\geq R^2>\delta^2$, and $R\sin\varphi$, the distance of $P$ from the
+  line through $\bm{0}$ and $Z$, is at most $\norm{Z-P}\leq\delta$. Hence $\varphi\leq\alpha$.
+  Consider $g(t)=\vartheta(Z_t)-\vartheta(P)$ with $Z_t=P+t(\widetilde P-P)$, $t\in[0,1]$.
+  It is continuous, $g(0)=0$, and by the previous remark $g(t)\in[-\alpha,\alpha]+2\pi\mathbbm{Z}$.
+  The sets $[-\alpha,\alpha]+2\pi k$ are pairwise disjoint because $\alpha<\pi/2$,
+  thus $g(t)\in[-\alpha,\alpha]$ for all $t$. Finally $\alpha\leq\tan\alpha=\delta/\sqrt{R^2-\delta^2}$.
+\end{proof}
+
+For two triples $[x,y,\sigma]$ and $[x',y',\sigma']$ the floating point sum is computed as
+\begin{equation}\label{eq:recurrence:fp}
+\tx'' = 2^{d}\,\FLOAT{xx'-yy'},\qquad
+   \ty'' = 2^{d}\,\FLOAT{xy'+yx'},\qquad
+   \tsigma''=\sigma+\sigma'+\mathcal{C}(x,y,x',y',\tx'',\ty''),
+\end{equation}
+where $d\in\mathbbm{Z}$ is chosen in such a way that
+\begin{equation}\label{eq:XY:norm}
+\dfrac{1}{2} \leq \sqrt{(\tx'')^2+(\ty'')^2} \leq 1
+\end{equation}
+(see the normalization step of \cref{tab:link,tab:link:rec}).
+Multiplication and division by a power of $2$ is done
+\emph{without error} in floating point arithmetic (unless in case of overflow or underflow),
+and $\mathcal{C}$ depends only on the signs $s(\cdot,\cdot)$, which are invariant under the scaling $2^d$.
+The scaling by $2^{d}$ is necessary to keep all the intermediate triples in the range~\eqref{eq:XY:norm}.
+The error estimate below does not depend on this scaling.
+
+\begin{lemma}\label{lem:8}
+Let $[x,y,\sigma]$ and $[x',y',\sigma']$ be two triples of floating point numbers
+and $\theta=\ANGLE{[x,y,\sigma]}$, $\theta'=\ANGLE{[x',y',\sigma']}$ the corresponding angles.
+Then the triple $[\tx'',\ty'',\tsigma'']$ computed by~\eqref{eq:recurrence:fp}
+and the exact sum $[x'',y'',\sigma'']=[x,y,\sigma]\oplus [x',y',\sigma']$ satisfy
+\begin{equation*}
+\abs{\ANGLE{[\tx'',\ty'',\tsigma'']}-(\theta+\theta')}
+  =\abs{\ANGLE{[\tx'',\ty'',\tsigma'']}-\ANGLE{[x'',y'',\sigma'']}} \leq 2.829 \umach .
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Let $r=\norm{(x,y)}$, $r'=\norm{(x',y')}$ and, neglecting the exact scaling by $2^d$,
+$\hx''=\FLOAT{xx'-yy'}$, $\hy''=\FLOAT{xy'+yx'}$, while $x''=xx'-yy'$, $y''=xy'+yx'$ and
+$R''=\norm{(x'',y'')}=rr'>0$ (\cref{lemma:2}).
+By \cref{lem:5} point 2 with $n=2$ and by the Cauchy--Schwarz inequality
+\begin{align*}
+\abs{\hx''-x''}&\leq 2\umach\left(\abs{x}\abs{x'}+\abs{y}\abs{y'}\right)\leq 2\umach\, rr',\\
+\abs{\hy''-y''}&\leq 2\umach\left(\abs{x}\abs{y'}+\abs{y}\abs{x'}\right)\leq 2\umach\, rr',
+\end{align*}
+so that $\delta:=\norm{(\hx'',\hy'')-(x'',y'')}\leq 2\sqrt{2}\,\umach R''<R''$.
+By \cref{lem:7} (with $R=R''$) the claim holds with the constant
+$2\sqrt2\umach/\sqrt{1-8\umach^2}\leq 2.829\umach$ if we show that the two angles
+$\ANGLE{[\hx'',\hy'',\tsigma'']}$ and $\ANGLE{[x'',y'',\sigma'']}$ are two values of the same
+continuous determination of the angle on a set that contains the segment $[(x'',y''),(\hx'',\hy'')]$.
+Let $a=s(x,y)$, $b=s(x',y')$ and consider the function
+$F(P)=\ARCTAN(P)+2\pi\,\mathcal{C}(a,b,s(P))$, where $\ARCTAN(P)=\ARCTAN(y,x)$ for $P=(x,y)$.
+Then $\ANGLE{[x'',y'',\sigma'']}=2\pi(\sigma+\sigma')+F(x'',y'')$ and
+$\ANGLE{[\tx'',\ty'',\tsigma'']}=2\pi(\sigma+\sigma')+F(\hx'',\hy'')$,
+so we have to compare $F$ at the exact and at the computed point.
+Now $F$ is continuous on $\mathbbm{R}^2\setminus K$ if $a\neq b$
+(then $\mathcal{C}\equiv0$), and on $\mathbbm{R}^2\setminus K_+$, $K_+=\{(t,0):t\geq0\}$, if $a=b$:
+in this case $F$ is the determination of the angle in $(0,2\pi]$ for $a=1$ and in $(-2\pi,0]$ for $a=-1$
+(there the jump of $\ARCTAN$ across $K$ is compensated by the jump of $\mathcal{C}$).
+It remains to show that the segment $[(x'',y''),(\hx'',\hy'')]$ does not meet the cut of $F$
+(or that $F$ takes the same value at its end points).
+Put $T_1=xy'$ and $T_2=yx'$, so that $y''=T_1+T_2$, and write $\theta_0=\ARCTAN(y,x)$, $\theta_0'=\ARCTAN(y',x')$.
+\begin{itemize}
+\item \emph{$T_1T_2\geq0$ (no cancellation in $y''$).} By \cref{lem:5} point 2, $\abs{\hy''-y''}\leq 2\umach(\abs{T_1}+\abs{T_2})=2\umach\abs{y''}$,
+ hence $\hy''$ has the sign of $y''$ and $\hy''=0$ if $y''=0$ (then also $\hx''$ has the sign of $x''\neq0$,
+ because $\abs{\hx''-x''}<\abs{x''}$). Therefore $s(\hx'',\hy'')=s(x'',y'')$, the two values of $\mathcal{C}$ coincide, and
+ either the two points lie in the same open half plane $\{y>0\}$ or $\{y<0\}$, or both lie on the same half line of the $x$-axis,
+ where $F$ takes the same value at both. In the first case \cref{lem:7} applies since $F$ is continuous on these half planes.
+\item \emph{$T_1T_2<0$.} Then $\sin\theta_0\sin\theta_0'\cos\theta_0\cos\theta_0'<0$.
+ If $a\neq b$, then $\sin\theta_0\sin\theta_0'<0$, so $\cos\theta_0\cos\theta_0'>0$ and $\theta_0+\theta_0'\in(-\pi/2,\pi/2)$,
+ i.e.\ $x''>0$. If $a=b$ then $\sin\theta_0\sin\theta_0'>0$, $\cos\theta_0\cos\theta_0'<0$ and
+ $\theta_0+\theta_0'\in\pm(\pi/2,3\pi/2)$, i.e.\ $x''<0$.
+ In the first case the cut of $F$ is $K$ and $x''>0$, in the second case the cut is $K_+$ and $x''<0$:
+ in both cases the distance of $(x'',y'')$ from the cut is $R''>\delta$, so the segment does not meet the cut.
+\end{itemize}
+In all cases \cref{lem:7} applies and gives the thesis.
+\end{proof}
+
+\begin{lemma}\label{lem:9}
+  Given three floating point numbers $a$, $b$ and $c$, not all zero, and the
+  floating point numbers $A$, $B$ and $C$ computed
+  with the following algorithm
+  \begin{equation*}
+d = \FLOAT{\sqrt{a^2+b^2+c^2}},\qquad
+     A = \FLOAT{a/d},\qquad
+     B = \FLOAT{b/d},\qquad
+     C = \FLOAT{c/d},
+\end{equation*}
+  we have
+  \begin{equation}\label{eq:ABC}
+A=\dfrac{a(1+\xi_A)}{\sqrt{a^2+b^2+c^2}}
+     \qquad
+     B=\dfrac{b(1+\xi_B)}{\sqrt{a^2+b^2+c^2}}
+     \qquad
+     C=\dfrac{c(1+\xi_C)}{\sqrt{a^2+b^2+c^2}}
+\end{equation}
+  where $\abs{\xi_A}$, $\abs{\xi_B}$ and $\abs{\xi_C}$ are less than $3.502\umach$.
+\end{lemma}
+\begin{proof}
+  Let $\rho=\sqrt{a^2+b^2+c^2}$. From \cref{cor:6} with $n=3$ it follows $d = \rho(1+\xi)$
+  with $\abs{\xi}\leq 2.501\umach$, and
+  \begin{equation*}
+A = \FLOAT{\dfrac{a}{d}} = \dfrac{a}{d}(1+\xi')
+     = \dfrac{a}{\rho}\dfrac{1+\xi'}{1+\xi},
+     \qquad \abs{\xi'}\leq \umach .
+\end{equation*}
+  Hence $\xi_A=(\xi'-\xi)/(1+\xi)$ and
+  \begin{equation*}
+\abs{\xi_A}\leq\dfrac{3.501\,\umach}{1-2.501\,\umach}\leq 3.502\umach,
+\end{equation*}
+  because $3.501/(1-2.501\cdot10^{-7})<3.5010009<3.502$. The same holds for $B$ and $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:10}
+  Given four floating point vectors $\bm{p}$, $\bm{q}$, $\bm{r}$ and $\bm{s}$ (vectors of $\mathbbm{R}^3$ whose components are floating point numbers, not arbitrary vectors of $\mathbbm{R}^3$) with $\bm{p}\neq\bm{q}$, $\bm{r}\neq\bm{s}$
+  and the following algorithm evaluated using floating point arithmetic
+  \begin{gather*}
+\bm{a} = \FLOAT{\bm{p}-\bm{q}}, \qquad
+     \bm{b} = \FLOAT{\bm{r}-\bm{s}}, \qquad
+     \tilde{\bm{a}} = \FLOAT{\dfrac{\bm{a}}{\norm{\bm{a}}}}, \qquad
+     \tilde{\bm{b}} = \FLOAT{\dfrac{\bm{b}}{\norm{\bm{b}}}}, \\
+     c = \FLOAT{\tilde{\bm{a}}\DOT\tilde{\bm{b}}},
+\end{gather*}
+  where the norms are computed as in \cref{lem:9}, and with the unit vectors
+  $\bm{v}=(\bm{p}-\bm{q})/\norm{\bm{p}-\bm{q}}$ and $\bm{w}=(\bm{r}-\bm{s})/\norm{\bm{r}-\bm{s}}$, then
+  \begin{enumerate}
+    \item $\tilde{\bm{a}}=(\bm{I}+\bm{D}_a)\bm{v}$ and $\tilde{\bm{b}}=(\bm{I}+\bm{D}_b)\bm{w}$
+          with $\bm{D}_a$, $\bm{D}_b$ diagonal and $\norm{\bm{D}_a}_\infty,\norm{\bm{D}_b}_\infty\leq \eta:=5.503\umach$;
+          in particular $\norm{\tilde{\bm{a}}-\bm{v}}\leq\eta$ and $\norm{\tilde{\bm{a}}}\leq1+\eta$;
+    \item \begin{equation}\label{eq:ineq}
+\abs{c-\bm{v}\DOT\bm{w}}\leq 14.008 \umach .
+\end{equation}
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  If $\bm{D}$ is a diagonal matrix and $\bm{v}$ and $\bm{w}$ are generic vectors, by the
+  Cauchy--Schwarz inequality
+  \begin{equation}\label{eq:CS}
+\abs{\bm{v}^T\bm{D}\bm{w}} \leq \sum_k\abs{D_{kk}}\abs{v_k}\abs{w_k}\leq \norm{\bm{D}}_{\infty} \norm{\bm{v}}\norm{\bm{w}},
+\qquad
+\norm{\bm{D}\bm{v}}\leq\norm{\bm{D}}_\infty\norm{\bm{v}} .
+\end{equation}
+  By~\eqref{eq:fp} and \cref{lem:9}
+  \begin{equation}\label{eq:ab:1}
+     \bm{a} = (\bm{I}+\bm{D}_1)(\bm{p}-\bm{q}), \qquad
+     \tilde{\bm{a}} = (\bm{I}+\bm{D}_3)\dfrac{\bm{a}}{\norm{\bm{a}}},
+  \end{equation}
+  with $\bm{D}_1$, $\bm{D}_3$ diagonal, $\norm{\bm{D}_1}_\infty\leq \umach$ and $\norm{\bm{D}_3}_\infty\leq 3.502 \umach$.
+  Let $\bm{z}=\bm{p}-\bm{q}$. From~\eqref{eq:CS}, $(1-\umach)\norm{\bm{z}}\leq\norm{\bm{a}}=\norm{(\bm{I}+\bm{D}_1)\bm{z}}\leq(1+\umach)\norm{\bm{z}}$, so that
+  $\norm{\bm{z}}/\norm{\bm{a}}=1+\xi$ with $\abs{\xi}\leq\umach/(1-\umach)$. Then
+  \begin{equation*}
+\tilde{\bm{a}} = (1+\xi)(\bm{I}+\bm{D}_3)(\bm{I}+\bm{D}_1)\bm{v}=(\bm{I}+\bm{D}_a)\bm{v},
+\qquad
+\norm{\bm{D}_a}_\infty\leq\dfrac{(1+3.502\umach)(1+\umach)}{1-\umach}-1\leq 5.503\umach,
+\end{equation*}
+  where the last inequality uses $\umach\leq10^{-7}$ (the left hand side is at most $5.50201\umach$).
+  The same holds for $\tilde{\bm{b}}$. This proves point 1; the remaining inequalities follow from~\eqref{eq:CS}.
+  For point 2, by~\eqref{eq:CS}
+  \begin{equation*}
+\abs{\tilde{\bm{a}}\DOT\tilde{\bm{b}}-\bm{v}\DOT\bm{w}}
+    =\abs{\bm{v}^T(\bm{D}_a+\bm{D}_b+\bm{D}_a\bm{D}_b)\bm{w}}\leq 2\eta+\eta^2\leq 11.007\umach,
+\end{equation*}
+  and, by \cref{lem:5} point 2 with $n=3$ and the Cauchy--Schwarz inequality,
+  \begin{equation*}
+\abs{c-\tilde{\bm{a}}\DOT\tilde{\bm{b}}}\leq 3\umach\sum_k\abs{\tilde a_k}\abs{\tilde b_k}\leq 3\umach\norm{\tilde{\bm{a}}}\norm{\tilde{\bm{b}}}
+   \leq 3\umach(1+\eta)^2\leq 3.001\umach .
+\end{equation*}
+  The sum of the two estimates is~\eqref{eq:ineq}.
+\end{proof}
+
+\begin{lemma}\label{lem:11}
+  Given six floating point points $\bm{p}_k$, $\bm{q}_k$, $k=1,2,3$, in $\mathbbm{R}^3$ with $\bm{p}_k\neq\bm{q}_k$,
+  let $\tilde{\bm{a}}_k$ be the normalized differences computed as in \cref{lem:10},
+  $\bm{v}_k=(\bm{p}_k-\bm{q}_k)/\norm{\bm{p}_k-\bm{q}_k}$, and
+  evaluate in floating point arithmetic
+  \begin{equation*}
+\bm{t}_1 = \FLOAT{\tilde{\bm{a}}_1+\tilde{\bm{a}}_3},\qquad
+     t_3 = \FLOAT{1+\FLOAT{\tilde{\bm{a}}_1\DOT\tilde{\bm{a}}_3}},\qquad
+     x_1 = \FLOAT{t_3+\FLOAT{\tilde{\bm{a}}_2\DOT\bm{t}_1}},
+\end{equation*}
+  (this is the computation of $x_1$ in procedure \proc{buildAngle}, with $\bm{v}_1,\bm{v}_2,\bm{v}_3$ corresponding to $\talpha,\tbeta,\tgamma$ or to $\talpha,\tomega,\tgamma$). Then
+  \begin{equation}\label{eq:ineq:lem:11}
+\abs{x_1-x}\leq 50.03\umach,\qquad
+  x = 1+\bm{v}_1\DOT\bm{v}_3+\bm{v}_2\DOT(\bm{v}_1+\bm{v}_3) .
+\end{equation}
+\end{lemma}
+\begin{proof}
+  Let $\eta=5.503\umach$ as in \cref{lem:10}, which gives $\norm{\tilde{\bm{a}}_k-\bm{v}_k}\leq\eta$ and $\norm{\tilde{\bm{a}}_k}\leq1+\eta$.
+  \begin{enumerate}
+  \item By \cref{lem:10} point 2, $g=\FLOAT{\tilde{\bm{a}}_1\DOT\tilde{\bm{a}}_3}$ satisfies $\abs{g-\bm{v}_1\DOT\bm{v}_3}\leq14.008\umach$,
+        and $\abs{t_3-(1+g)}\leq\umach\abs{1+g}\leq\umach(2+14.008\umach)$. Hence
+        $\abs{t_3-(1+\bm{v}_1\DOT\bm{v}_3)}\leq 16.009\umach$.
+  \item Componentwise $\bm{t}_1=(\tilde{\bm{a}}_1+\tilde{\bm{a}}_3)(1+\beta_k)$, so
+        $\norm{\bm{t}_1-(\tilde{\bm{a}}_1+\tilde{\bm{a}}_3)}\leq2\umach(1+\eta)$ and
+        $\norm{\bm{t}_1-(\bm{v}_1+\bm{v}_3)}\leq2\umach(1+\eta)+2\eta\leq13.007\umach$;
+        in particular $\norm{\bm{t}_1}\leq2+13.007\umach$.
+  \item By \cref{lem:5} point 2 and Cauchy--Schwarz, $\abs{\FLOAT{\tilde{\bm{a}}_2\DOT\bm{t}_1}-\tilde{\bm{a}}_2\DOT\bm{t}_1}\leq3\umach(1+\eta)(2+13.007\umach)\leq6.001\umach$, and
+        \begin{equation*}
+\abs{\tilde{\bm{a}}_2\DOT\bm{t}_1-\bm{v}_2\DOT(\bm{v}_1+\bm{v}_3)}
+ \leq\abs{(\tilde{\bm{a}}_2-\bm{v}_2)\DOT\bm{t}_1}+\abs{\bm{v}_2\DOT\big(\bm{t}_1-(\bm{v}_1+\bm{v}_3)\big)}
+ \leq\eta(2+13.007\umach)+13.007\umach\leq24.014\umach.
+\end{equation*}
+        Hence $\abs{\FLOAT{\tilde{\bm{a}}_2\DOT\bm{t}_1}-\bm{v}_2\DOT(\bm{v}_1+\bm{v}_3)}\leq30.015\umach$.
+  \item Finally $x_1=(t_3+\FLOAT{\tilde{\bm{a}}_2\DOT\bm{t}_1})(1+\beta)$, $\abs{\beta}\leq\umach$, and
+        $\abs{t_3+\FLOAT{\tilde{\bm{a}}_2\DOT\bm{t}_1}-x}\leq(16.009+30.015)\umach=46.024\umach$, so
+        $\abs{x_1-x}\leq46.024\umach+\umach(\abs{x}+46.024\umach)\leq 50.03\umach$ because $\abs{x}\leq4$.
+  \end{enumerate}
+\end{proof}
+
+\begin{lemma}\label{lem:12}
+  Under the hypotheses and with the notation of \cref{lem:11}, let
+  \begin{equation*}
+\bm{t}_2 = \FLOAT{\tilde{\bm{a}}_1\CROSS\tilde{\bm{a}}_3},\qquad
+     y_1 = \FLOAT{\tilde{\bm{a}}_2\DOT\bm{t}_2},\qquad
+     y=\bm{v}_2\DOT(\bm{v}_1\CROSS\bm{v}_3).
+\end{equation*}
+  Then
+  \begin{equation}\label{eq:ineq:1}
+\abs{y_1-y}\leq 22.35 \umach .
+\end{equation}
+\end{lemma}
+\begin{proof}
+  Each component of $\bm{t}_2$ has the form $\FLOAT{a_ic_j-a_jc_i}$ with $\bm{a}=\tilde{\bm{a}}_1$, $\bm{c}=\tilde{\bm{a}}_3$,
+  so by \cref{lem:5} point 2 with $n=2$ and by the Cauchy--Schwarz inequality
+  \begin{equation*}
+\abs{(\bm{t}_2)_k-(\bm{a}\CROSS\bm{c})_k}\leq2\umach\left(\abs{a_i}\abs{c_j}+\abs{a_j}\abs{c_i}\right)\leq
+     2\umach\sqrt{a_i^2+a_j^2}\,\sqrt{c_i^2+c_j^2},
+\end{equation*}
+  where $(i,j,k)$ is a cyclic permutation of $(1,2,3)$. Summing the squares over $k$, with
+  $A=\norm{\bm{a}}^2$ and $C=\norm{\bm{c}}^2$,
+  \begin{equation*}
+\sum_k(A-a_k^2)(C-c_k^2)=AC+\sum_ka_k^2c_k^2\leq 2AC,
+\end{equation*}
+  so that $\norm{\bm{t}_2-\bm{a}\CROSS\bm{c}}\leq2\sqrt2\,\umach\norm{\bm{a}}\norm{\bm{c}}\leq2\sqrt2\,\umach(1+\eta)^2\leq2.829\umach$.
+  Moreover
+  \begin{equation*}
+\norm{\tilde{\bm{a}}_1\CROSS\tilde{\bm{a}}_3-\bm{v}_1\CROSS\bm{v}_3}\leq
+  \norm{(\tilde{\bm{a}}_1-\bm{v}_1)\CROSS\tilde{\bm{a}}_3}+\norm{\bm{v}_1\CROSS(\tilde{\bm{a}}_3-\bm{v}_3)}
+  \leq\eta(1+\eta)+\eta\leq11.007\umach,
+\end{equation*}
+  hence $\norm{\bm{t}_2-\bm{v}_1\CROSS\bm{v}_3}\leq13.836\umach$ and $\norm{\bm{t}_2}\leq1+13.836\umach$.
+  As in the previous proof
+  \begin{equation*}
+\abs{y_1-y}\leq
+  \underbrace{3\umach(1+\eta)\norm{\bm{t}_2}}_{\leq3.001\umach}
+  +\underbrace{\eta\norm{\bm{t}_2}}_{\leq5.504\umach}
+  +\underbrace{\norm{\bm{t}_2-\bm{v}_1\CROSS\bm{v}_3}}_{\leq13.836\umach}\leq22.341\umach .\qedhere
+\end{equation*}
+\end{proof}
+
+\begin{lemma}[A posteriori error bound]\label{lem:13}
+  Let $\bm{p},\bm{p}',\bm{q},\bm{q}'$ be points with $[\bm{p},\bm{p}']\cap[\bm{q},\bm{q}']=\emptyset$ and let
+  $x_1,y_1,x_2,y_2,x,y,\sigma,R,R'$ be computed by procedure \proc{buildAngle} of \cref{tab:link:rec}.
+  Assume that no \FAIL\ is returned, i.e.\ that the guard on the branch cut holds,
+  \begin{equation*}
+\big(\abs{y_1}>\tau_y\ \text{or}\ x_1>\tau_x\big)\ \text{and}\ \big(\abs{y_2}>\tau_y\ \text{or}\ x_2>\tau_x\big),
+   \qquad \tau_x=50.03\umach,\ \tau_y=22.35\umach,
+\end{equation*}
+  and that $\min\{R,R'\}>\delta'\umach$ where $\delta'=54.80(1+2.001\umach)$.
+  Then the angle $\widetilde{\Delta\Theta}=\ANGLE{[x,y,\sigma]}$ and $\Delta\Theta=T(\bm{p},\bm{p}',\bm{q},\bm{q}')$ satisfy
+  \begin{equation}\label{eq:lem13}
+\abs{\Delta\Theta-\widetilde{\Delta\Theta}} \leq
+     \left( 2.829 +
+     \dfrac{\delta'}{\sqrt{R^2-(\delta'\umach)^2}}+
+     \dfrac{\delta'}{\sqrt{(R')^2-(\delta'\umach)^2}}
+     \right) \umach,
+\end{equation}
+  where $R = \FLOAT{\sqrt{x_1^2+y_1^2}}$ and $R' = \FLOAT{\sqrt{x_2^2+y_2^2}}$.
+\end{lemma}
+\begin{proof}
+  Let $(x_e,y_e)$ and $(x_e',y_e')$ be the exact values of $(x,y)$ and $(x',y')$ in~\eqref{eq:xy} of \cref{lem:3}.
+  Take $\bm{v}_1,\bm{v}_2,\bm{v}_3$ equal to $\talpha,\tbeta,\tgamma$ in \cref{lem:11,lem:12}:
+  they give $\abs{x_1-x_e}\leq50.03\umach$ and $\abs{y_1-y_e}\leq22.35\umach$.
+  With $\talpha,\tomega,\tgamma$ they give the same bounds for $(x_2,y_2)$ and $(x_e',y_e')$.
+  Let $\bm{Q}_1=(x_1,-y_1)$, $\bm{Q}_1^e=(x_e,-y_e)$, $\bm{Q}_2=(x_2,y_2)$, $\bm{Q}_2^e=(x_e',y_e')$; then
+  $\norm{\bm{Q}_i-\bm{Q}_i^e}\leq\sqrt{50.03^2+22.35^2}\,\umach\leq 54.80\umach=:\delta$.
+  The angle $\Delta\Theta$ is the exact sum $\ARCTAN(\bm{Q}_1^e)+\ARCTAN(\bm{Q}_2^e)$ (proof of \cref{lem:3}), while
+  $\widetilde{\Delta\Theta}$ is the computed sum of the triples $[x_1,-y_1,0]$ and $[x_2,y_2,0]$
+  (procedure \proc{buildAngle} evaluates exactly~\eqref{eq:recurrence:fp}, with $\sigma$ given by $\mathcal{C}$),
+  so that by \cref{lem:8}
+  \begin{equation*}
+\abs{\widetilde{\Delta\Theta}-\big(\ARCTAN(\bm{Q}_1)+\ARCTAN(\bm{Q}_2)\big)}\leq2.829\umach .
+\end{equation*}
+  It remains to bound $\abs{\ARCTAN(\bm{Q}_i)-\ARCTAN(\bm{Q}_i^e)}$ by \cref{lem:7}, applied with the roles
+  of the exact and of the computed point exchanged, i.e.\ with $P=\bm{Q}_i$, the computed point, and $R_i=\norm{\bm{Q}_i}$.
+  \emph{The segment misses the cut.}
+  If $\abs{y_1}>\tau_y$ then $y_e$ has the same sign as $y_1$ and both points lie in the open half plane $\{y>0\}$ or $\{y<0\}$;
+  otherwise $x_1>\tau_x$, hence $x_e>0$ and both points lie in $\{x>0\}$.
+  These half planes are convex and disjoint from $K$, so $[\bm{Q}_1,\bm{Q}_1^e]\cap K=\emptyset$. The same holds for $i=2$.
+  \emph{The radius.}
+  By \cref{cor:6}, $R=R_1(1+\xi_R)$ with $\abs{\xi_R}\leq2.001\umach$, so $R_1\geq R/(1+2.001\umach)$, and $\delta(1+2.001\umach)=\delta'\umach$. Thus
+  $R_1>\delta'\umach/(1+2.001\umach)=\delta$ and
+  \begin{equation*}
+\dfrac{\delta}{\sqrt{R_1^2-\delta^2}}\leq
+   \dfrac{\delta(1+2.001\umach)}{\sqrt{R^2-\delta^2(1+2.001\umach)^2}}
+   =\dfrac{\delta'\umach}{\sqrt{R^2-(\delta'\umach)^2}} .
+\end{equation*}
+  The same holds for $R'$ and the thesis follows adding the three contributions.
+\end{proof}
+
+\begin{lemma}[A priori error bound]\label{lem:14}
+  Let $\pp_i$, $\pp_{i+1}$, $\qq_j$ and $\qq_{j+1}$ such that~\eqref{eq:strict:cond} is satisfied
+  and the segments are disjoint.
+  Then \proc{buildAngle} does not return \FAIL\ and the error in the computation of $\Delta\Theta_{ij}$ is less than $75.9 \umach$.
+\end{lemma}
+\begin{proof}
+  Write $\bm{p}=\pp_i$, $\bm{p}'=\pp_{i+1}$, $\bm{q}=\qq_j$, $\bm{q}'=\qq_{j+1}$.
+  By~\eqref{eq:xy}, $x=1+\cos\theta_{\alpha\gamma}+\cos\theta_{\alpha\beta}+\cos\theta_{\beta\gamma}$,
+  where $\theta_{\alpha\beta}$ is the angle between $\bm{\alpha}=\bm{q}-\bm{p}$ and $\bm{\beta}=\bm{q}-\bm{p}'$, etc.
+  The angle $\theta_{\alpha\beta}$ is the angle at $\bm{q}$ of the triangle $\bm{p}\bm{p}'\bm{q}$, whose opposite side satisfies, by~\eqref{eq:strict:cond},
+  $\norm{\bm{p}-\bm{p}'}^2\leq\min\{\norm{\bm{\alpha}},\norm{\bm{\beta}}\}^2\leq\norm{\bm{\alpha}}\norm{\bm{\beta}}$.
+  By the law of cosines
+  $2\norm{\bm{\alpha}}\norm{\bm{\beta}}\cos\theta_{\alpha\beta}=\norm{\bm{\alpha}}^2+\norm{\bm{\beta}}^2-\norm{\bm{p}-\bm{p}'}^2\geq\norm{\bm{\alpha}}\norm{\bm{\beta}}$,
+  i.e.\ $\theta_{\alpha\beta}\leq\pi/3$. In the same way $\theta_{\beta\gamma}\leq\pi/3$ (angle at $\bm{p}'$ of the triangle $\bm{p}'\bm{q}\bm{q}'$).
+  By the triangle inequality for angles between unit vectors (spherical distance)
+  $\theta_{\alpha\gamma}\leq\theta_{\alpha\beta}+\theta_{\beta\gamma}\leq2\pi/3$, so that $\cos\theta_{\alpha\gamma}\geq-1/2$ and
+  $x\geq1+\tfrac12+\tfrac12-\tfrac12=\tfrac32$.
+  For $x'$ the angles $\theta_{\alpha\omega}$ (at $\bm{p}$ in the triangle $\bm{p}\bm{q}\bm{q}'$) and $\theta_{\omega\gamma}$ (at $\bm{q}'$ in the triangle $\bm{p}\bm{p}'\bm{q}'$) satisfy the same bounds, so $x'\geq3/2$.
+  By \cref{lem:11}, $x_1\geq3/2-50.03\umach>\tau_x$ and the same for $x_2$, so the guard of \cref{lem:13} holds;
+  moreover $R_1=\norm{(x_1,y_1)}\geq x_1$ and $R\geq(1-2.001\umach)x_1\geq(1-2.001\umach)(3/2-50.03\umach)\geq1.49999$,
+  so $R>\delta'\umach$ and the same for $R'$.
+  Then \cref{lem:13} gives
+  \begin{equation*}
+\abs{\Delta\Theta-\widetilde{\Delta\Theta}}\leq\left(2.829+\dfrac{2\cdot54.8001}{\sqrt{1.49999^2-10^{-10}}}\right)\umach\leq75.9\umach.\qedhere
+\end{equation*}
+\end{proof}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

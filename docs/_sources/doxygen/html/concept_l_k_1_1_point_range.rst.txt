@@ -1,0 +1,14 @@
+.. meta::6094aa398855e52ec4d7cb4e722f7b019cdb29a0fc6383739b45d428da3840f915dc8c8dd201353b1c40673ca130662d298def56b8d0b5cfa353d57a1e976996
+
+:orphan:
+
+.. title:: LinkingNumber: LK::PointRange Concept Reference
+
+PointRange Concept Reference
+============================
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: concept_l_k_1_1_point_range.html

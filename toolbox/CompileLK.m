@@ -1,80 +1,53 @@
-clc;
-clear functions;
+function CompileLK( varargin )
+%COMPILELK  Build the MEX interfaces lk and writhe into toolbox/bin.
+%
+%   CompileLK            compile with the default C++ compiler
+%   CompileLK('debug')   compile with debug information and no optimization
+%
+%   The sources need a C++20 compiler (Xcode Clang 15+, GCC 11+, MSVC 2019
+%   16.11+) and are compiled against the interleaved complex API (-R2018a).
+%   Use "mex -setup C++" to select the compiler.
+%
+%   An alternative build (CMake, multi-threaded, see README) is available
+%   with CompileLK_cmake or, from a shell, with "rake mex".
 
-old_dir = cd(fileparts(which(mfilename)));
+  debug = nargin > 0 && strcmpi( varargin{1}, 'debug' );
 
-NAMES = { 'lk', 'Writhe' };
+  old_dir = cd( fileparts( mfilename( 'fullpath' ) ) );
+  cleaner = onCleanup( @() cd( old_dir ) );
 
-lst_cc = dir('src/*.cc');
+  if ~exist( 'bin', 'dir' ), mkdir( 'bin' ); end
 
-name_list   = {lst_cc.name};
-folder_list = {lst_cc.folder};
+  names   = { 'lk', 'writhe' };
+  sources = { 'src/linking_number.cc' };
 
-MROOT = matlabroot;
-DEFS  = ' ';
+  if debug, opt = '-g -O0'; else, opt = '-O2'; end
 
-CMDBASE = [ 'mex -c -largeArrayDims -Isrc -Isrc_lib -Isrc/Utils ', DEFS];
-if isunix
-  CMDBASE = [CMDBASE, 'CXXFLAGS="\$CXXFLAGS -Wall -O2 -g" '];
-elseif ispc
-  CMDBASE = [CMDBASE, 'COMPFLAGS="\$COMPFLAGS -O2" '];
-end
-
-LIB_OBJS = '';
-for k=1:length(name_list)
-  [~,dname,~] = fileparts(folder_list{k});
-  [~,bname,~] = fileparts(name_list{k});
-  NAME        = [dname, '/', name_list{k} ];
-  if isunix
-    LIB_OBJS = [ LIB_OBJS, bname, '.o ' ];
-  elseif ispc
-    LIB_OBJS = [ LIB_OBJS, bname, '.obj ' ];
-  end
-  CMD = [CMDBASE ' -c ' NAME];
-  disp('---------------------------------------------------------');
-  disp(CMD);
-  eval(CMD);
-end
-
-for k=1:length(NAMES)
-  N=NAMES{k};
-  disp('---------------------------------------------------------');
-  fprintf(1,'Compiling: %s\n',N);
-
-  CMD = [ 'while mislocked(''' N '''); munlock(''' N '''); end;'];
-  eval(CMD);
-
-  CMD = [ 'mex ', DEFS, ' -Isrc -Isrc_lib -output bin/', N ];
-  CMD = [ CMD, ' -largeArrayDims src_mex/mex_', N ];
-  CMD = [ CMD, '.cc ', LIB_OBJS ];
-
-  if ismac
-    CMD = [CMD, ' CXXFLAGS="\$CXXFLAGS -Wall -O2 -g"'];
-  elseif isunix
-    % Workaround for MATLAB 2020 that force dynamic link with old libstdc++
-    % solution: link with static libstdc++
-    % ARCH  = computer('arch');
-    % PATH1 = [MROOT, '/bin/', ARCH];
-    % PATH2 = [MROOT, '/extern/bin/', ARCH];
-    CMD = [ CMD, ...
-      ' CXXFLAGS="\$CXXFLAGS -Wall -O2 -g"' ...
-      ' LDFLAGS="\$LDFLAGS -static-libgcc -static-libstdc++"' ...
-      ' LINKLIBS="-ldl -L\$MATLABROOT/bin/\$ARCH -L\$MATLABROOT/extern/bin/\$ARCH -lMatlabDataArray -lmx -lmex -lmat -lm "' ...
-    ];
-  elseif ispc
-    CMD = [CMD, 'COMPFLAGS="\$COMPFLAGS -O2" '];
+  if ispc
+    cxxflags = ['COMPFLAGS="$COMPFLAGS /std:c++20 /W3 /EHsc ', strrep(opt,'-O','/O'), '"'];
+    if debug, cxxflags = strrep( cxxflags, '-g', '/Zi' ); end
+  else
+    cxxflags = ['CXXFLAGS="$CXXFLAGS -std=c++20 -Wall -Wextra ', opt, '"'];
   end
 
-  disp(CMD);
-  eval(CMD);
+  for k = 1:numel( names )
+    name = names{k};
+    fprintf( 1, '---------------------------------------------------------\n' );
+    fprintf( 1, 'Compiling: %s\n', name );
+
+    % a loaded (locked) MEX file cannot be overwritten
+    while mislocked( name ), munlock( name ); end
+    clear( name );
+
+    args = [ { '-R2018a', '-Isrc', '-Isrc_mex', '-outdir', 'bin', '-output', name, cxxflags }, ...
+             { [ 'src_mex/mex_', name, '.cc' ] }, sources ];
+    if isunix && ~ismac
+      % MATLAB ships an old libstdc++: link the compiler runtime statically
+      args = [ args, { 'LDFLAGS="$LDFLAGS -static-libgcc -static-libstdc++"' } ];
+    end
+    fprintf( 1, 'mex %s\n', strjoin( args, ' ' ) );
+    mex( args{:} );
+  end
+
+  fprintf( 1, '----------------------- DONE ----------------------------\n' );
 end
-
-if isunix
-  delete *.o
-else
-  delete *.obj
-end
-
-cd(old_dir);
-
-disp('----------------------- DONE ----------------------------');

@@ -1,0 +1,14 @@
+.. meta::53edbac3593953f77594317347ecaddaf72587f10e7cb1ab708f93d0cfefe200d09cfae24f7518d49084bc90ee7ba52e246ec6668199ae255fcdc35ee70d300f
+
+:orphan:
+
+.. title:: LinkingNumber: LK::BigAngle&lt; T &gt; Class Template Reference
+
+BigAngle&lt; T &gt; Class Template Reference
+============================================
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: class_l_k_1_1_big_angle.html

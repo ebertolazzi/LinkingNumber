@@ -1,0 +1,48 @@
+\documentclass[tikz,border=7pt,11pt]{standalone}
+\usepackage{amsmath,bm}
+\usetikzlibrary{arrows.meta,calc,angles,quotes}
+\definecolor{LKnavy}{RGB}{24,46,78}
+\definecolor{LKteal}{RGB}{0,112,112}
+\definecolor{LKcoral}{RGB}{181,65,48}
+\begin{document}
+% Figure panel (b): the four vectors alpha, beta, gamma, omega joining the end points
+% of the segments [p_i, p_{i+1}] and [q_j, q_{j+1}].
+\begin{tikzpicture}[
+  line cap=round,
+  line join=round,
+  >=Stealth,
+  scale=0.85,
+  seg/.style={line width=1.45pt, LKnavy, -{Stealth[length=5.5pt,width=3.8pt]}},
+  vecTeal/.style={->, line width=1.05pt, LKteal, shorten >=3pt, shorten <=3pt},
+  vecCoral/.style={->, line width=1.05pt, LKcoral, shorten >=3pt, shorten <=3pt},
+  halo/.style={preaction={draw, white, line width=4.2pt, opacity=1}},
+  lbl/.style={font=\normalsize, inner sep=1.5pt}
+]
+  \coordinate (P)  at (-0.425, 0.722);
+  \coordinate (Pp) at ( 3.339, 1.805);
+  \coordinate (Q)  at (-1.531, 2.770);
+  \coordinate (Qp) at ( 1.135, 5.054);
+
+  % Quattro vettori di collegamento (con alone chiaro dove si incrociano)
+  \draw[halo, vecCoral] (Pp) -- (Q)  node[pos=0.35, above right, lbl, LKcoral!85!black] {$\bm{\beta}$};
+  \draw[halo, vecCoral] (P)  -- (Qp) node[pos=0.72, left,        lbl, LKcoral!85!black] {$\bm{\omega}$};
+  \draw[halo, vecTeal]  (P)  -- (Q)  node[pos=0.45, left,        lbl, LKteal!80!black]  {$\bm{\alpha}$};
+  \draw[halo, vecTeal]  (Pp) -- (Qp) node[pos=0.55, right,       lbl, LKteal!80!black]  {$\bm{\gamma}$};
+
+  % Segmenti orientati [p_i, p_{i+1}] e [q_j, q_{j+1}]
+  \draw[halo, seg] (P) -- (Pp);
+  \draw[halo, seg] (Q) -- (Qp);
+
+  % Nodi terminali
+  \foreach \c in {P,Pp,Q,Qp} {
+    \fill[white] (\c) circle (3.2pt);
+    \fill[LKnavy] (\c) circle (2.1pt);
+  }
+
+  % Etichette dei vertici
+  \node[lbl, below left=2pt,  LKnavy] at (P)  {$\bm{p}_i$};
+  \node[lbl, below right=2pt, LKnavy] at (Pp) {$\bm{p}_{i+1}$};
+  \node[lbl, left=3pt,        LKnavy] at (Q)  {$\bm{q}_j$};
+  \node[lbl, above=3pt,       LKnavy] at (Qp) {$\bm{q}_{j+1}$};
+\end{tikzpicture}
+\end{document}

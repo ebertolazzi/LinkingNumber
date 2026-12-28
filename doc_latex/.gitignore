@@ -1,0 +1,18 @@
+# LaTeX build products
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.xdv
+*.pdf
+# figure PDFs are tracked so that main.tex builds without make
+!figures/*.pdf

@@ -1,0 +1,14 @@
+.. meta::c09eedcbfce1ba1d467aef446fc5ae9bd4e3c6e3f822e3d82ca8d61eb2f6ab2c5498791038473d9fcaea14f12c1e4b5bdacaa428e74ea71e8a33926498d4ca0c
+
+:orphan:
+
+.. title:: LinkingNumber: Class Members - Variables
+
+Class Members - Variables
+=========================
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: functions_vars.html

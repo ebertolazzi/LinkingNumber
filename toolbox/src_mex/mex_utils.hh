@@ -1,317 +1,224 @@
 /****************************************************************************\
-Copyright (c) 2015, Enrico Bertolazzi
-All rights reserved.
+  Copyright (c) Enrico Bertolazzi 2018
+  All Rights Reserved.
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
-ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-The views and conclusions contained in the software and documentation are those
-of the authors and should not be interpreted as representing official policies,
-either expressed or implied, of the FreeBSD Project.
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  See the file license.txt for more details.
 \****************************************************************************/
 
-#ifndef MEX_UTILS_HH
-#define MEX_UTILS_HH
+//
+// Common helpers for the MEX interfaces `lk` and `writhe`.
+//
+// Conventions
+//   * MEX files are compiled with the interleaved complex API (-R2018a)
+//   * every C++ exception is caught inside `mexFunction` and converted
+//     to a MATLAB error with identifier `LinkingNumber:<function>:<kind>`
+//     *after* all C++ objects have been destroyed (mexErrMsgIdAndTxt does
+//     not unwind the C++ stack)
+//
+
+#pragma once
 
 #include "mex.h"
-#include <map>
+#include "linking_number.hh"
+
+#include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <limits>
+#include <span>
+#include <stdexcept>
 #include <string>
-#include <sstream>
-#include <iostream>
+#include <utility>
 
-#define arg_in_0 prhs[0]
-#define arg_in_1 prhs[1]
-#define arg_in_2 prhs[2]
-#define arg_in_3 prhs[3]
-#define arg_in_4 prhs[4]
-#define arg_in_5 prhs[5]
-#define arg_in_6 prhs[6]
-#define arg_in_7 prhs[7]
-#define arg_in_8 prhs[8]
-#define arg_in_9 prhs[9]
-#define arg_in_10 prhs[10]
-#define arg_in_11 prhs[11]
+namespace LK::mex {
 
-#define arg_out_0 plhs[0]
-#define arg_out_1 plhs[1]
-#define arg_out_2 plhs[2]
-#define arg_out_3 plhs[3]
-#define arg_out_4 plhs[4]
-#define arg_out_5 plhs[5]
-#define arg_out_6 plhs[6]
-#define arg_out_7 plhs[7]
-#define arg_out_8 plhs[8]
-#define arg_out_9 plhs[9]
+  //! Error with a MATLAB identifier suffix (`badInput`, `nargin`, ...)
+  class MexError : public std::runtime_error {
+    std::string kind_;
+  public:
+    MexError( std::string kind, std::string const & msg )
+    : std::runtime_error( msg ), kind_( std::move(kind) ) {}
+    [[nodiscard]] std::string const & kind() const noexcept { return kind_; }
+  };
 
-#define MEX_ASSERT(COND,MSG)             \
-  if ( !(COND) ) {                       \
-    std::ostringstream ost;              \
-    ost << "Mex Error: " << MSG << '\n'; \
-    mexErrMsgTxt(ost.str().c_str());     \
+  //! Options accepted as trailing name/value pairs
+  struct Options {
+    bool drop_closing{true}; //!< drop last point if equal to the first one
+  };
+
+  //! Read-only view of an `n x 3` or `3 x n` real matrix as a list of points
+  class PointsView {
+    double const * data_{nullptr};
+    std::size_t    n_{0};
+    std::size_t    stride_point_{3};
+    std::size_t    stride_coord_{1};
+  public:
+    PointsView() = default;
+    PointsView( double const * d, std::size_t n, std::size_t sp, std::size_t sc )
+    : data_(d), n_(n), stride_point_(sp), stride_coord_(sc) {}
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+    [[nodiscard]] double operator () ( std::size_t k, std::size_t c ) const noexcept
+    { return data_[k*stride_point_+c*stride_coord_]; }
+
+    //! the last point coincides (bitwise) with the first one
+    [[nodiscard]] bool
+    closed() const noexcept {
+      return n_ > 1 &&
+             (*this)(0,0) == (*this)(n_-1,0) &&
+             (*this)(0,1) == (*this)(n_-1,1) &&
+             (*this)(0,2) == (*this)(n_-1,2);
+    }
+    void drop_last() noexcept { --n_; }
+  };
+
+  //! first/last indices (1-based) used in error messages
+  inline std::string
+  arg_name( int k ) { return "argument #" + std::to_string(k); }
+
+  /*!
+   | Validate `arg` and return a view of its points.
+   |
+   |  * real, non-sparse, non-complex `double` 2-D array
+   |  * `3 x n` (points are the columns) or `n x 3` (points are the rows);
+   |    a `3 x 3` matrix is read as `3 x n`: points are the columns
+   |  * all entries finite, at least 3 distinct points
+  \*/
+  inline PointsView
+  read_points( mxArray const * arg, int k, Options const & opt ) {
+    std::string const who = arg_name(k);
+
+    if ( !mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) )
+      throw MexError( "badInput", who + " must be a real, full (non-sparse) matrix of class double" );
+    if ( mxGetNumberOfDimensions(arg) != 2 )
+      throw MexError( "badInput", who + " must be a 2-D matrix" );
+
+    std::size_t const nr = mxGetM(arg);
+    std::size_t const nc = mxGetN(arg);
+
+    PointsView pts;
+    double const * d = mxGetDoubles(arg);
+    if ( nr == 3 )       pts = PointsView( d, nc, 3, 1  ); // 3 x n, columns are points
+    else if ( nc == 3 )  pts = PointsView( d, nr, 1, nr ); // n x 3, rows are points
+    else
+      throw MexError(
+        "badInput",
+        who + " must be a 3 x n or n x 3 matrix, found " +
+        std::to_string(nr) + " x " + std::to_string(nc)
+      );
+
+    std::size_t const total = nr*nc;
+    for ( std::size_t i = 0; i < total; ++i )
+      if ( !std::isfinite(d[i]) )
+        throw MexError(
+          "badInput", who + " contains NaN or Inf (linear index " + std::to_string(i+1) + ")"
+        );
+
+    if ( opt.drop_closing && pts.closed() ) pts.drop_last();
+
+    if ( pts.size() < 3 )
+      throw MexError(
+        "badInput", who + " must contain at least 3 points" +
+        (opt.drop_closing ? " (after dropping a duplicated closing point)" : "")
+      );
+    if ( pts.size() > std::numeric_limits<unsigned>::max() )
+      throw MexError( "badInput", who + " has too many points" );
+
+    return pts;
   }
 
-// -----------------------------------------------------------------------------
-
-static
-inline
-bool
-isScalar( mxArray const * arg, char const msg[] ) {
-  mwSize number_of_dimensions = mxGetNumberOfDimensions(arg);
-  MEX_ASSERT( number_of_dimensions == 2, msg );
-  mwSize const * dims = mxGetDimensions(arg);
-  return dims[0] == 1 && dims[1] == 1;
-}
-
-static
-inline
-double
-getScalarValue( mxArray const * arg, char const msg[] ) {
-  mwSize number_of_dimensions = mxGetNumberOfDimensions(arg);
-  MEX_ASSERT( number_of_dimensions == 2, msg );
-  mwSize const * dims = mxGetDimensions(arg);
-  MEX_ASSERT(
-    dims[0] == 1 && dims[1] == 1,
-    msg << ", found " << dims[0] << " x " << dims[1] << " matrix\n"
-  );
-  return mxGetScalar(arg);
-}
-
-static
-inline
-bool
-getBool( mxArray const * arg, char const msg[] ) {
-  MEX_ASSERT( mxIsLogicalScalar(arg), msg );
-  return mxIsLogicalScalarTrue(arg);
-}
-
-static
-inline
-int64_t
-getInt( mxArray const * arg, char const msg[] ) {
-  mwSize number_of_dimensions = mxGetNumberOfDimensions(arg);
-  MEX_ASSERT( number_of_dimensions == 2, msg );
-  mwSize const * dims = mxGetDimensions(arg);
-  MEX_ASSERT(
-    dims[0] == 1 && dims[1] == 1,
-    msg << ", found " << dims[0] << " x " << dims[1] << " matrix\n"
-  );
-  mxClassID category = mxGetClassID(arg);
-  int64_t res = 0;
-  void *ptr = mxGetData(arg);
-  switch (category)  {
-    case mxINT8_CLASS:   res = *static_cast<uint8_t*>(ptr); break;
-    case mxUINT8_CLASS:  res = *static_cast<uint8_t*>(ptr);  break;
-    case mxINT16_CLASS:  res = *static_cast<int16_t*>(ptr);  break;
-    case mxUINT16_CLASS: res = *static_cast<uint16_t*>(ptr); break;
-    case mxINT32_CLASS:  res = *static_cast<int32_t*>(ptr);  break;
-    case mxUINT32_CLASS: res = *static_cast<uint32_t*>(ptr); break;
-    case mxINT64_CLASS:  res = *static_cast<int64_t*>(ptr);  break;
-    case mxUINT64_CLASS: res = *static_cast<uint64_t*>(ptr); break;
-    case mxDOUBLE_CLASS:
-      { double tmp = *static_cast<double*>(ptr);
-        MEX_ASSERT(
-          tmp == std::floor(tmp),
-          msg << " expected int, found " << tmp << '\n'
-        );
-        res = static_cast<int64_t>(tmp);
-      }
-      break;
-    case mxSINGLE_CLASS:
-      { float tmp = *static_cast<float*>(ptr);
-        MEX_ASSERT(
-          tmp == std::floor(tmp),
-          msg << " expected int, found " << tmp << '\n'
-        );
-        res = static_cast<int64_t>(tmp);
-      }
-      break;
-    default:
-      MEX_ASSERT (false, msg << " bad type scalar" );
-    break;
+  //! Copy `pts` in curve `ncurve` of `lk` and close it
+  inline void
+  load_curve( LinkingNumber<double> & lk, unsigned ncurve, PointsView const & pts ) {
+    lk.reset( ncurve, static_cast<unsigned>(pts.size()) );
+    for ( std::size_t i = 0; i < pts.size(); ++i )
+      lk.add_point( ncurve, pts(i,0), pts(i,1), pts(i,2) );
+    lk.close_curve( ncurve );
   }
-  return res;
+
+  inline bool
+  ieq( std::string const & a, char const * b ) {
+    std::size_t i = 0;
+    for ( ; i < a.size() && b[i] != '\0'; ++i )
+      if ( std::tolower( static_cast<unsigned char>(a[i]) ) !=
+           std::tolower( static_cast<unsigned char>(b[i]) ) ) return false;
+    return i == a.size() && b[i] == '\0';
+  }
+
+  /*!
+   | Split `prhs` in data arguments (all the leading non-text arguments)
+   | and trailing `'Name',value` options.  Returns the number of data arguments.
+  \*/
+  inline int
+  parse_options( int nrhs, mxArray const * prhs[], Options & opt ) {
+    int ndata = 0;
+    while ( ndata < nrhs && !mxIsChar(prhs[ndata]) ) ++ndata;
+    if ( (nrhs-ndata) % 2 != 0 )
+      throw MexError( "badOption", "options must be given as 'Name',value pairs" );
+    for ( int k = ndata; k < nrhs; k += 2 ) {
+      mxArray const * name  = prhs[k];
+      mxArray const * value = prhs[k+1];
+      if ( !mxIsChar(name) || mxGetNumberOfDimensions(name) != 2 || mxGetM(name) > 1 )
+        throw MexError( "badOption", "option names must be text" );
+      char * s = mxArrayToString( name );
+      if ( s == nullptr ) throw MexError( "badOption", "invalid option name" );
+      std::string const key( s );
+      mxFree( s );
+      bool const is_flag =
+        mxGetNumberOfElements(value) == 1 && !mxIsComplex(value) && !mxIsSparse(value) &&
+        (mxIsLogical(value) || mxIsDouble(value));
+      if ( ieq( key, "DropClosing" ) ) {
+        if ( !is_flag ) throw MexError( "badOption", "'DropClosing' must be a logical scalar" );
+        opt.drop_closing = mxIsLogical(value) ? mxIsLogicalScalarTrue(value)
+                                              : mxGetScalar(value) != 0;
+      } else {
+        throw MexError( "badOption", "unknown option '" + key + "'" );
+      }
+    }
+    return ndata;
+  }
+
+  /*!
+   | Run `body()` converting any exception into a MATLAB error
+   | `LinkingNumber:<fname>:<kind>`.  The error is raised outside the
+   | `try` block so that no C++ object is leaked.
+  \*/
+  template <typename F>
+  void
+  guarded( char const * fname, F && body ) {
+    char id[96]   = "";
+    char msg[2048] = "";
+    bool failed = false;
+    try {
+      body();
+    } catch ( MexError const & e ) {
+      std::snprintf( id,  sizeof id,  "LinkingNumber:%s:%s", fname, e.kind().c_str() );
+      std::snprintf( msg, sizeof msg, "%s", e.what() );
+      failed = true;
+    } catch ( LK::Error const & e ) {
+      std::snprintf( id,  sizeof id,  "LinkingNumber:%s:computation", fname );
+      std::snprintf( msg, sizeof msg, "%s", e.what() );
+      failed = true;
+    } catch ( std::bad_alloc const & ) {
+      std::snprintf( id,  sizeof id,  "LinkingNumber:%s:outOfMemory", fname );
+      std::snprintf( msg, sizeof msg, "out of memory" );
+      failed = true;
+    } catch ( std::exception const & e ) {
+      std::snprintf( id,  sizeof id,  "LinkingNumber:%s:internal", fname );
+      std::snprintf( msg, sizeof msg, "%s", e.what() );
+      failed = true;
+    } catch ( ... ) {
+      std::snprintf( id,  sizeof id,  "LinkingNumber:%s:internal", fname );
+      std::snprintf( msg, sizeof msg, "unknown C++ exception" );
+      failed = true;
+    }
+    if ( failed ) mexErrMsgIdAndTxt( id, "%s", msg );
+  }
+
 }
-
-static
-inline
-double const *
-getVectorPointer( mxArray const * arg, mwSize & sz, char const msg[] ) {
-  mwSize number_of_dimensions = mxGetNumberOfDimensions(arg);
-  MEX_ASSERT( number_of_dimensions == 2, msg );
-  mwSize const * dims = mxGetDimensions(arg);
-  MEX_ASSERT(
-    dims[0] == 1 || dims[1] == 1,
-    msg << "\nExpect (1 x n or n x 1) matrix, found " <<
-    dims[0] << " x " << dims[1] << '\n'
-  );
-  sz = dims[0]*dims[1];
-  return mxGetPr(arg);
-}
-
-static
-inline
-double const *
-getMatrixPointer( mxArray const * arg, mwSize & nr, mwSize & nc,  char const msg[] ) {
-  mwSize number_of_dimensions = mxGetNumberOfDimensions(arg);
-  MEX_ASSERT( number_of_dimensions == 2, msg );
-  mwSize const * dims = mxGetDimensions(arg);
-  nr = dims[0];
-  nc = dims[1];
-  return mxGetPr(arg);
-}
-
-// -----------------------------------------------------------------------------
-
-static
-inline
-void
-setScalarValue( mxArray * & arg, double value ) {
-  arg = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-  *mxGetPr(arg) = value;
-}
-
-static
-inline
-void
-setScalarInt( mxArray * & arg, int32_t value ) {
-  arg = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
-  *static_cast<int32_t*>(mxGetData(arg)) = value;
-}
-
-static
-inline
-void
-setScalarBool( mxArray * & arg, bool value ) {
-  arg = mxCreateLogicalScalar( value );
-}
-
-static
-inline
-int32_t *
-createMatrixInt32( mxArray * & arg, mwSize nrow, mwSize ncol ) {
-  arg = mxCreateNumericMatrix( nrow, ncol, mxINT32_CLASS, mxREAL );
-  return static_cast<int32_t*>(mxGetData(arg));
-}
-
-static
-inline
-int64_t *
-createMatrixInt64( mxArray * & arg, mwSize nrow, mwSize ncol ) {
-  arg = mxCreateNumericMatrix( nrow, ncol, mxINT64_CLASS, mxREAL );
-  return static_cast<int64_t*>(mxGetData(arg));
-}
-
-static
-inline
-double *
-createMatrixValue( mxArray * & arg, mwSize nrow, mwSize ncol ) {
-  arg = mxCreateNumericMatrix( nrow, ncol, mxDOUBLE_CLASS, mxREAL );
-  return mxGetPr(arg);
-}
-
-static
-inline
-double *
-createArray( mxArray * & arg, mwSize ndim, mwSize const * dims ) {
-  arg = mxCreateNumericArray( ndim, dims, mxDOUBLE_CLASS, mxREAL );
-  return mxGetPr(arg);
-}
-
-// -----------------------------------------------------------------------------
-
-/*
-  Class Handle by Oliver Woodford
-
-  https://it.mathworks.com/matlabcentral/fileexchange/38964-example-matlab-class-wrapper-for-a-c++-class
-*/
-
-#ifndef __MEX_CLASS_HANDLE_HH__
-#define __MEX_CLASS_HANDLE_HH__
-#include "mex.h"
-#include <stdint.h>
-#include <string>
-#include <cstring>
-#include <typeinfo>
-
-#define CLASS_HANDLE_SIGNATURE 0xFF00F0A5
-
-template <typename base>
-class class_handle {
-  uint32_t    signature_m;
-  base        *ptr_m;
-  std::string name_m;
-public:
-  class_handle(base *ptr)
-  : ptr_m(ptr)
-  , name_m(typeid(base).name())
-  { signature_m = CLASS_HANDLE_SIGNATURE; }
-
-  ~class_handle()
-  { signature_m = 0; delete ptr_m; }
-
-  bool isValid()
-  { return ((signature_m == CLASS_HANDLE_SIGNATURE) &&
-            !strcmp(name_m.c_str(), typeid(base).name())); }
-
-  base *ptr() { return ptr_m; }
-};
-
-template <typename base>
-inline
-mxArray *
-convertPtr2Mat( base *ptr ) {
-  mexLock();
-  mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
-  *((uint64_t *)mxGetData(out)) = reinterpret_cast<uint64_t>(new class_handle<base>(ptr));
-  return out;
-}
-
-template <typename base>
-inline
-class_handle<base> *
-convertMat2HandlePtr(const mxArray *in) {
-  if ( mxGetNumberOfElements(in) != 1 || mxGetClassID(in) != mxUINT64_CLASS || mxIsComplex(in))
-    mexErrMsgTxt("Input must be an uint64 scalar.");
-  class_handle<base> *ptr = reinterpret_cast<class_handle<base> *>(*((uint64_t *)mxGetData(in)));
-  if (!ptr->isValid())
-    mexErrMsgTxt("Handle not valid.");
-  return ptr;
-}
-
-template <typename base>
-inline
-base *
-convertMat2Ptr(const mxArray *in) {
-  return convertMat2HandlePtr<base>(in)->ptr();
-}
-
-template <typename base>
-inline
-void
-destroyObject(const mxArray *in) {
-  if ( in != nullptr ) delete convertMat2HandlePtr<base>(in);
-  in = nullptr;
-  mexUnlock();
-}
-
-#endif // __CLASS_HANDLE_HPP__
-
-#endif

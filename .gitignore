@@ -1,10 +1,33 @@
 *.mexmaci64
+*.mexmaca64
+*.mexa64
+*.mexw64
 DerivedData
 LinkingNumber.xcodeproj
 *.mltbx
 t1
 t2
 .idea
+.vscode
+.DS_Store
 bin
 build
-cmake-build-debug
+cmake-build-*
+.cache
+compile_commands.json
+# LaTeX build products of the paper
+doc_latex/*.aux
+doc_latex/*.log
+doc_latex/*.out
+doc_latex/*.toc
+doc_latex/*.bbl
+doc_latex/*.blg
+doc_latex/*.fls
+doc_latex/*.fdb_latexmk
+doc_latex/*.synctex.gz
+# documentation build products
+doc_generate/build
+doc_generate/doxygen
+doc_generate/doxygen2
+doc_generate/*_warnings.log
+doc_latex/*.xdv

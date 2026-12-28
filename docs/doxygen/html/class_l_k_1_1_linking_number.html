@@ -1,0 +1,1767 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>LinkingNumber: LK::LinkingNumber&amp;lt; T &amp;gt; Class Template Reference &#8212; LinkingNumber</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=d56fc16e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/doxygen-dark.css?v=2d6fea69" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../_static/documentation_options.js?v=56dcb7b8"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=fc97db16"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'doxygen/html/class_l_k_1_1_linking_number';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="2.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/icon-256.png" class="logo__image only-light" alt="LinkingNumber - home"/>
+    <img src="../../_static/icon-256.png" class="logo__image only-dark pst-js-only" alt="LinkingNumber - home"/>
+  
+  
+    <p class="title logo__title">LinkingNumber</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../usage.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../index_CPP.html">
+    C++ API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../index_MATLAB.html">
+    MATLAB
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../citation.html">
+    Citation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../author.html">
+    Author
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../LICENSE.html">
+    License
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ebertolazzi/LinkingNumber" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ebertolazzi/LinkingNumber/releases" title="Releases (MATLAB toolbox)" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box-open fa-lg" aria-hidden="true"></i><span class="visually-hidden">Releases (MATLAB toolbox)</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../usage.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../index_CPP.html">
+    C++ API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../index_MATLAB.html">
+    MATLAB
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../citation.html">
+    Citation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../author.html">
+    Author
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../LICENSE.html">
+    License
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ebertolazzi/LinkingNumber" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ebertolazzi/LinkingNumber/releases" title="Releases (MATLAB toolbox)" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box-open fa-lg" aria-hidden="true"></i><span class="visually-hidden">Releases (MATLAB toolbox)</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">LinkingNumber: LK::LinkingNumber&amp;lt; T &amp;gt; Class Template Reference</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="linkingnumber-lt-t-gt-class-template-reference">
+<h1>LinkingNumber&amp;lt; T &amp;gt; Class Template Reference<a class="headerlink" href="#linkingnumber-lt-t-gt-class-template-reference" title="Link to this heading">#</a></h1>
+<div class="doxygen-content docutils container">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.18.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LinkingNumber: LK::LinkingNumber&lt; T &gt; Class Template Reference</title>
+<link rel="icon" href="favicon.png" type="image/x-icon" />
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="icon-256.png"/></td>
+  <td id="projectalign">
+   <div id="projectname">LinkingNumber
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.18.0 -->
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', codefold.init);
+</script>
+<script type="application/json" id="doxygen-config">
+{
+  "relPath": "",
+  "generateTreeView": false,
+  "searchEngine": false,
+  "serverBasedSearch": false,
+  "disableIndex": false,
+  "dynamicMenus": true,
+  "fullSidebar": false
+}
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<div id="main-nav-mobile">
+</div><!-- main-nav-mobile -->
+<div id="main-nav">
+  <ul class="sm sm-dox" id="main-menu">
+    <li id="searchBoxPos2">
+    </li>
+  </ul>
+</div><!-- main-nav -->
+<div id="nav-path" class="navpath">
+  <ul>
+<li class="navelem"><b>LK</b></li><li class="navelem"><a href="class_l_k_1_1_linking_number.html">LinkingNumber</a></li>  </ul>
+</div>
+</div><!-- top -->
+<div id="doc-content">
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#pub-types">Public Types</a> &#124;
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="class_l_k_1_1_linking_number-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">LK::LinkingNumber&lt; T &gt; Class Template Reference</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p><code>#include &lt;<a class="el" href="linking__number_8hh_source.html">linking_number.hh</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for LK::LinkingNumber&lt; T &gt;:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="class_l_k_1_1_linking_number.png" usemap="#LK_3A_3ALinkingNumber_3C_20T_20_3E_map" alt=""/>
+  <map id="LK_3A_3ALinkingNumber_3C_20T_20_3E_map" name="LK_3A_3ALinkingNumber_3C_20T_20_3E_map">
+<area href="struct_l_k_1_1_constants.html" alt="LK::Constants&lt; T &gt;" shape="rect" coords="0,0,148,24"/>
+  </map>
+</div></div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:pnt3" id="r_pnt3"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_linking_number_1_1pnt3.html">pnt3</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simple point type, any type with <span class="tt"><a class="el" href="struct_l_k_1_1_linking_number_1_1pnt3.html#aa8f29c24b01916c6bb4e052593d0c1fa" title="x coordinate">x</a></span>, <span class="tt"><a class="el" href="struct_l_k_1_1_linking_number_1_1pnt3.html#a06a2490d2a3ce8d7044c00c20e466f25" title="y coordinate">y</a></span>, <span class="tt"><a class="el" href="struct_l_k_1_1_linking_number_1_1pnt3.html#ad2414f6a67ba5c6ffd36f587f8601af2" title="z coordinate">z</a></span> members can be used.  <a href="struct_l_k_1_1_linking_number_1_1pnt3.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:ae67ed7165b20602f364a77e599095e08" id="r_ae67ed7165b20602f364a77e599095e08"><td class="memItemLeft"><a id="ae67ed7165b20602f364a77e599095e08" name="ae67ed7165b20602f364a77e599095e08"></a>
+using&#160;</td><td class="memItemRight"><b>real_type</b> = T</td></tr>
+<tr class="memdesc:ae67ed7165b20602f364a77e599095e08"><td class="mdescLeft">&#160;</td><td class="mdescRight">floating point type used by the class <br /></td></tr>
+<tr class="memitem:adc87f23f0cde07197a6c6d11c202b260" id="r_adc87f23f0cde07197a6c6d11c202b260"><td class="memItemLeft"><a id="adc87f23f0cde07197a6c6d11c202b260" name="adc87f23f0cde07197a6c6d11c202b260"></a>
+using&#160;</td><td class="memItemRight"><b>int_type</b> = int</td></tr>
+<tr class="memdesc:adc87f23f0cde07197a6c6d11c202b260"><td class="mdescLeft">&#160;</td><td class="mdescRight">integer type used for linking numbers and weights <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a941aa40f1a57e2db886a297a348ab03f" id="r_a941aa40f1a57e2db886a297a348ab03f"><td class="memItemLeft"><a id="a941aa40f1a57e2db886a297a348ab03f" name="a941aa40f1a57e2db886a297a348ab03f"></a>
+&#160;</td><td class="memItemRight"><b>LinkingNumber</b> (LinkingNumber const &amp;)=delete</td></tr>
+<tr class="memitem:af52247409345fd2af6b80701a373c420" id="r_af52247409345fd2af6b80701a373c420"><td class="memItemLeft"><a id="af52247409345fd2af6b80701a373c420" name="af52247409345fd2af6b80701a373c420"></a>
+LinkingNumber &amp;&#160;</td><td class="memItemRight"><b>operator=</b> (LinkingNumber const &amp;)=delete</td></tr>
+<tr class="memitem:adea54fe37fcbf610b2bf0966810147e3" id="r_adea54fe37fcbf610b2bf0966810147e3"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adea54fe37fcbf610b2bf0966810147e3">LinkingNumber</a> (unsigned tot_curve)</td></tr>
+<tr class="memitem:a64377239fed26d885948628c81a6a872" id="r_a64377239fed26d885948628c81a6a872"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a64377239fed26d885948628c81a6a872">setup</a> (unsigned tot_curve)</td></tr>
+<tr class="memitem:a46c1f2441aa416335ca049f4cd6afc42" id="r_a46c1f2441aa416335ca049f4cd6afc42"><td class="memItemLeft">unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a46c1f2441aa416335ca049f4cd6afc42">num_threads</a> () const noexcept</td></tr>
+<tr class="memitem:af3a711bbf11677134a3a38310795c996" id="r_af3a711bbf11677134a3a38310795c996"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af3a711bbf11677134a3a38310795c996">set_num_threads</a> (unsigned n) noexcept</td></tr>
+<tr class="memitem:a31a6b9598453711c14019a7b5544d8d0" id="r_a31a6b9598453711c14019a7b5544d8d0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a31a6b9598453711c14019a7b5544d8d0">reset</a> (unsigned ncurve, unsigned reserve_pnts=0)</td></tr>
+<tr class="memitem:a0a4a5df45a421edfb22456306f13d94e" id="r_a0a4a5df45a421edfb22456306f13d94e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0a4a5df45a421edfb22456306f13d94e">init_curve</a> (unsigned ncurve, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> x, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> y, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> z)</td></tr>
+<tr class="memitem:a0fd4a7a84c4bbbbbe327430f2e0b3875" id="r_a0fd4a7a84c4bbbbbe327430f2e0b3875"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0fd4a7a84c4bbbbbe327430f2e0b3875">add_point</a> (unsigned ncurve, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> x, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> y, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> z, <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> weight=1)</td></tr>
+<tr class="memitem:a61441b1cee4a35c521d11a2d032ae50a" id="r_a61441b1cee4a35c521d11a2d032ae50a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a61441b1cee4a35c521d11a2d032ae50a">close_curve</a> (unsigned ncurve, <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> weight=1)</td></tr>
+<tr class="memitem:a7b634dd53889c8ee06e4c14f7350c0cc" id="r_a7b634dd53889c8ee06e4c14f7350c0cc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7b634dd53889c8ee06e4c14f7350c0cc">add_segment</a> (unsigned ncurve, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> x1, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> y1, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> z1, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> x2, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> y2, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> z2, <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> weight)</td></tr>
+<tr class="memitem:abebe9175b0a1de527432d3e7e4e8396b" id="r_abebe9175b0a1de527432d3e7e4e8396b"><td class="memTemplParams" colspan="2">template&lt;typename R&gt; <br />
+requires PointRange&lt;R,T&gt;</td></tr>
+<tr class="memitem:abebe9175b0a1de527432d3e7e4e8396b template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abebe9175b0a1de527432d3e7e4e8396b">add_curve</a> (unsigned i_curve, R &amp;&amp;pnts)</td></tr>
+<tr class="memitem:ad36c0bef4a5e5e748e1619655d2a0075" id="r_ad36c0bef4a5e5e748e1619655d2a0075"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad36c0bef4a5e5e748e1619655d2a0075">add_curve</a> (unsigned i_curve, std::span&lt; <a class="el" href="linking__number_8hh.html#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &gt; pnts)</td></tr>
+<tr class="memitem:a9436b667a6c0c8facd9c215a5d00ee42" id="r_a9436b667a6c0c8facd9c215a5d00ee42"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9436b667a6c0c8facd9c215a5d00ee42">add_curve</a> (unsigned i_curve, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> const a[][3], unsigned a_size)</td></tr>
+<tr class="memitem:aa784360a8ec4a4626079baf1fc4ba7d2" id="r_aa784360a8ec4a4626079baf1fc4ba7d2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa784360a8ec4a4626079baf1fc4ba7d2">evaluate</a> (unsigned i_curve, unsigned j_curve, <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> &amp;lk, T &amp;fraction) const</td></tr>
+<tr class="memitem:a91abdb69bc0650b4c793551b873bf093" id="r_a91abdb69bc0650b4c793551b873bf093"><td class="memItemLeft"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a91abdb69bc0650b4c793551b873bf093">eval</a> (unsigned i_curve, unsigned j_curve) const</td></tr>
+<tr class="memitem:a6f275c74a41785119435325ccb68f050" id="r_a6f275c74a41785119435325ccb68f050"><td class="memTemplParams" colspan="2">template&lt;typename A, typename B&gt; <br />
+requires ( PointRange&lt;A,T&gt; &amp;&amp; PointRange&lt;B,T&gt; )</td></tr>
+<tr class="memitem:a6f275c74a41785119435325ccb68f050 template"><td class="memItemLeft"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6f275c74a41785119435325ccb68f050">eval</a> (A &amp;&amp;a, B &amp;&amp;b)</td></tr>
+<tr class="memitem:a0259901e070bbe61322333327782c301" id="r_a0259901e070bbe61322333327782c301"><td class="memItemLeft"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0259901e070bbe61322333327782c301">eval</a> (std::span&lt; <a class="el" href="linking__number_8hh.html#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &gt; a, std::span&lt; <a class="el" href="linking__number_8hh.html#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &gt; b)</td></tr>
+<tr class="memitem:a0db0272fc01a1fd8200efdbb9f4ea737" id="r_a0db0272fc01a1fd8200efdbb9f4ea737"><td class="memItemLeft"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0db0272fc01a1fd8200efdbb9f4ea737">eval</a> (<a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> const a[][3], unsigned size_a, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> const b[][3], unsigned size_b)</td></tr>
+<tr class="memitem:a29a72077de9250bd464cae4b22d4766b" id="r_a29a72077de9250bd464cae4b22d4766b"><td class="memItemLeft"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a29a72077de9250bd464cae4b22d4766b">eval_mt</a> (unsigned i_curve, unsigned j_curve) const</td></tr>
+<tr class="memitem:ad340c986808e9c92a461496d6f2739ca" id="r_ad340c986808e9c92a461496d6f2739ca"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad340c986808e9c92a461496d6f2739ca">evals</a> (std::span&lt; unsigned const &gt; i_curve, std::span&lt; unsigned const &gt; j_curve, std::span&lt; <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> &gt; mat) const</td></tr>
+<tr class="memitem:aa78265a3a00322b674d38c4bf365ac66" id="r_aa78265a3a00322b674d38c4bf365ac66"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa78265a3a00322b674d38c4bf365ac66">evals</a> (unsigned const i_curve[], unsigned ni, unsigned const j_curve[], unsigned nj, <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> mat[]) const</td></tr>
+<tr class="memitem:aa5fec44bfadfb766e68652a61dbb8ddf" id="r_aa5fec44bfadfb766e68652a61dbb8ddf"><td class="memTemplParams" colspan="2">template&lt;typename MAT&gt; <br />
+requires requires( MAT &amp; m, unsigned i, unsigned j ) { m(i,j) = <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>(0); }</td></tr>
+<tr class="memitem:aa5fec44bfadfb766e68652a61dbb8ddf template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa5fec44bfadfb766e68652a61dbb8ddf">evals</a> (unsigned const i_curve[], unsigned ni, unsigned const j_curve[], unsigned nj, MAT &amp;mat) const</td></tr>
+<tr class="memitem:a80f70043efeb0995d1856f289b31c9ad" id="r_a80f70043efeb0995d1856f289b31c9ad"><td class="memItemLeft">unsigned&#160;</td><td class="memItemRight"><a class="el" href="#a80f70043efeb0995d1856f289b31c9ad">lk_computed</a> () const noexcept</td></tr>
+<tr class="memitem:a72731b25ecd508da4abc2fb8c1bd4190" id="r_a72731b25ecd508da4abc2fb8c1bd4190"><td class="memItemLeft"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a72731b25ecd508da4abc2fb8c1bd4190">writhe</a> (unsigned i_curve, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> &amp;err) const</td></tr>
+<tr class="memitem:a2b09be98225a133026a8010fc4736213" id="r_a2b09be98225a133026a8010fc4736213"><td class="memItemLeft"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2b09be98225a133026a8010fc4736213">writhe_mt</a> (unsigned i_curve, <a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> &amp;err) const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_static_attribs_struct_l_k_1_1_constants"><td colspan="2">Static Public Attributes inherited from <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants&lt; T &gt;</a></td></tr>
+<tr class="memitem:a9c1c6cc71292ab7891f1f51a394cc605 pub_static_attribs_struct_l_k_1_1_constants" id="r_a9c1c6cc71292ab7891f1f51a394cc605"><td class="memItemLeft">
+static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi</b> = std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
+<tr class="memdesc:a9c1c6cc71292ab7891f1f51a394cc605 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">machine epsilon <span class="tt">std::numeric_limits&lt;T&gt;::epsilon()</span> <br /></td></tr>
+<tr class="memitem:a2accf2e727e91d8c526f488651731867 pub_static_attribs_struct_l_k_1_1_constants" id="r_a2accf2e727e91d8c526f488651731867"><td class="memItemLeft">
+static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_x</b> = T(57.515) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
+<tr class="memdesc:a2accf2e727e91d8c526f488651731867 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the x-coordinate, \( 57.515\,\epsilon \) <br /></td></tr>
+<tr class="memitem:a23766b1b7fe7f6d170f90905906dd21f pub_static_attribs_struct_l_k_1_1_constants" id="r_a23766b1b7fe7f6d170f90905906dd21f"><td class="memItemLeft">
+static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_y</b> = T(20.257) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
+<tr class="memdesc:a23766b1b7fe7f6d170f90905906dd21f pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the y-coordinate, \( 20.257\,\epsilon \) <br /></td></tr>
+<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e pub_static_attribs_struct_l_k_1_1_constants" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a></td></tr>
+</table>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><div class="compoundTemplParams">template&lt;std::floating_point T&gt;<br />
+class LK::LinkingNumber&lt; T &gt;</div><p>Store closed polygonal curves and compute linking numbers and writhe.</p>
+<p>The linking number of two disjoint closed curves \( \gamma_1,\gamma_2 \) is      </p><p class="formulaDsp">
+\[  \mathrm{lk}(\gamma_1,\gamma_2) = \frac{1}{4\pi}
+  \oint_{\gamma_1}\oint_{\gamma_2}
+  \frac{(\mathbf{x}-\mathbf{y})\cdot(d\mathbf{x}\times d\mathbf{y})}
+       {\|\mathbf{x}-\mathbf{y}\|^3},
+\]
+</p>
+<p> and for polygonal curves it is the sum over all segment pairs of the subtended (solid) angles divided by \( 4\pi \). Every contribution carries a rigorous bound of its floating point error; the result is <em>certified</em> if the total error divided by \( 2\pi \) (the <span class="tt">fraction</span> returned by <span class="tt"><a class="el" href="#aa784360a8ec4a4626079baf1fc4ba7d2">evaluate()</a></span>) is smaller than \( 1/2 \), because the exact value is an integer. The writhe is the same double integral on a single curve (each segment against all the others but itself and its two neighbours).</p>
+<p>A curve is a sequence of segments, each with an integer weight (weight 0 segments are ignored, a weight \( w&gt;1 \) counts the segment \( w \) times, negative weights reverse orientation).</p>
+<dl class="section user"><dt>Thread safety</dt><dd>Methods <span class="tt">eval*</span>, <span class="tt"><a class="el" href="#aa784360a8ec4a4626079baf1fc4ba7d2">evaluate</a></span>, <span class="tt">writhe*</span> are thread safe with respect to each other (not with respect to methods modifying the curves). The class is not copyable. </dd></dl>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>floating point type </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="adea54fe37fcbf610b2bf0966810147e3" name="adea54fe37fcbf610b2bf0966810147e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adea54fe37fcbf610b2bf0966810147e3">&#9670;&#160;</a></span>LinkingNumber()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::LinkingNumber </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>tot_curve</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Build an object storing <span class="tt">tot_curve</span> (initially empty) curves. The number of threads is set to <span class="tt">std::thread::hardware_concurrency()</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">tot_curve</td><td>number of curves </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="abebe9175b0a1de527432d3e7e4e8396b" name="abebe9175b0a1de527432d3e7e4e8396b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abebe9175b0a1de527432d3e7e4e8396b">&#9670;&#160;</a></span>add_curve() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<div class="memtemplate">
+template&lt;typename R&gt; <br />
+requires PointRange&lt;R,T&gt;</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::add_curve </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">R &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>pnts</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Set curve <span class="tt">i_curve</span> from a range of points with members <span class="tt">x</span>, <span class="tt">y</span>, <span class="tt">z</span>; the polygon is closed (all weights 1). </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">R</td><td>range type satisfying <span class="tt"><a class="el" href="concept_l_k_1_1_point_range.html">PointRange</a>&lt;R,T&gt;</span> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pnts</td><td>the vertices of the polygon </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">i_curve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a9436b667a6c0c8facd9c215a5d00ee42" name="a9436b667a6c0c8facd9c215a5d00ee42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9436b667a6c0c8facd9c215a5d00ee42">&#9670;&#160;</a></span>add_curve() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::add_curve </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> const</td>          <td class="paramname"><span class="paramname"><em>a</em></span>[][3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>a_size</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set curve <span class="tt">i_curve</span> from <span class="tt">a_size</span> points stored as <span class="tt">a[i][0..2]</span>; the polygon is closed (all weights 1). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>array of <span class="tt">a_size</span> points </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">a_size</td><td>number of points </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">i_curve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad36c0bef4a5e5e748e1619655d2a0075" name="ad36c0bef4a5e5e748e1619655d2a0075"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad36c0bef4a5e5e748e1619655d2a0075">&#9670;&#160;</a></span>add_curve() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::add_curve </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; <a class="el" href="linking__number_8hh.html#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &gt;</td>          <td class="paramname"><span class="paramname"><em>pnts</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set curve <span class="tt">i_curve</span> from a contiguous sequence of <span class="tt">std::array&lt;T,3&gt;</span>; the polygon is closed (all weights 1). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pnts</td><td>the vertices of the polygon </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">i_curve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0fd4a7a84c4bbbbbe327430f2e0b3875" name="a0fd4a7a84c4bbbbbe327430f2e0b3875"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0fd4a7a84c4bbbbbe327430f2e0b3875">&#9670;&#160;</a></span>add_point()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::add_point </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ncurve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>x</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>y</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>z</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a></td>          <td class="paramname"><span class="paramname"><em>weight</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Add point <span class="tt">[x,y,z]</span> to curve <span class="tt">ncurve</span>; the segment from the previous point to the new one gets weight <span class="tt">weight</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">ncurve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>x coordinate of the point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">y</td><td>y coordinate of the point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">z</td><td>z coordinate of the point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">weight</td><td>weight of the segment ending at the new point </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">ncurve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a7b634dd53889c8ee06e4c14f7350c0cc" name="a7b634dd53889c8ee06e4c14f7350c0cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b634dd53889c8ee06e4c14f7350c0cc">&#9670;&#160;</a></span>add_segment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::add_segment </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ncurve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>x1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>y1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>z1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>x2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>y2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>z2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a></td>          <td class="paramname"><span class="paramname"><em>weight</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Append the segment <span class="tt">[x1,y1,z1]-[x2,y2,z2]</span> with weight <span class="tt">weight</span> to curve <span class="tt">ncurve</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">ncurve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">x1</td><td>x coordinate of the first end point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">y1</td><td>y coordinate of the first end point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">z1</td><td>z coordinate of the first end point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">x2</td><td>x coordinate of the second end point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">y2</td><td>y coordinate of the second end point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">z2</td><td>z coordinate of the second end point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">weight</td><td>weight of the segment (0 means ignored) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">ncurve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a61441b1cee4a35c521d11a2d032ae50a" name="a61441b1cee4a35c521d11a2d032ae50a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61441b1cee4a35c521d11a2d032ae50a">&#9670;&#160;</a></span>close_curve()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::close_curve </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ncurve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a></td>          <td class="paramname"><span class="paramname"><em>weight</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Close curve <span class="tt">ncurve</span>: the last segment ends at the first point of the curve and gets weight <span class="tt">weight</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">ncurve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">weight</td><td>weight of the closing segment </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">ncurve</span> is out of range or the curve is empty </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a6f275c74a41785119435325ccb68f050" name="a6f275c74a41785119435325ccb68f050"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f275c74a41785119435325ccb68f050">&#9670;&#160;</a></span>eval() <span class="overload">[1/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<div class="memtemplate">
+template&lt;typename A, typename B&gt; <br />
+requires ( PointRange&lt;A,T&gt; &amp;&amp; PointRange&lt;B,T&gt; )</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::eval </td>
+          <td>(</td>
+          <td class="paramtype">A &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">B &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Load two curves in slot 0 and 1 and compute their certified linking number. The object is resized to (at least) 2 curves if necessary. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">A</td><td>range type satisfying <span class="tt"><a class="el" href="concept_l_k_1_1_point_range.html">PointRange</a>&lt;A,T&gt;</span> </td></tr>
+    <tr><td class="paramname">B</td><td>range type satisfying <span class="tt"><a class="el" href="concept_l_k_1_1_point_range.html">PointRange</a>&lt;B,T&gt;</span> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>vertices of the first closed polygon </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">b</td><td>vertices of the second closed polygon </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the linking number </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the result is not certified or the curves are too close </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0db0272fc01a1fd8200efdbb9f4ea737" name="a0db0272fc01a1fd8200efdbb9f4ea737"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0db0272fc01a1fd8200efdbb9f4ea737">&#9670;&#160;</a></span>eval() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::eval </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> const</td>          <td class="paramname"><span class="paramname"><em>a</em></span>[][3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>size_a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> const</td>          <td class="paramname"><span class="paramname"><em>b</em></span>[][3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>size_b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Load two curves in slot 0 and 1 from arrays of points <span class="tt">a[i][0..2]</span> and compute their certified linking number. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>points of the first closed polygon </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">size_a</td><td>number of points of <span class="tt">a</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">b</td><td>points of the second closed polygon </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">size_b</td><td>number of points of <span class="tt">b</span> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the linking number </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the result is not certified or the curves are too close </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0259901e070bbe61322333327782c301" name="a0259901e070bbe61322333327782c301"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0259901e070bbe61322333327782c301">&#9670;&#160;</a></span>eval() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::eval </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; <a class="el" href="linking__number_8hh.html#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &gt;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; <a class="el" href="linking__number_8hh.html#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &gt;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Load two curves in slot 0 and 1 from contiguous <span class="tt">std::array&lt;T,3&gt;</span> sequences and compute their certified linking number. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">a</td><td>vertices of the first closed polygon </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">b</td><td>vertices of the second closed polygon </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the linking number </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the result is not certified or the curves are too close </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a91abdb69bc0650b4c793551b873bf093" name="a91abdb69bc0650b4c793551b873bf093"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91abdb69bc0650b4c793551b873bf093">&#9670;&#160;</a></span>eval() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::eval </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>j_curve</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Certified linking number of curves <span class="tt">i_curve</span> and <span class="tt">j_curve</span> (single thread). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>index of the first curve </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j_curve</td><td>index of the second curve </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the linking number </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the result is not certified (<span class="tt">fraction &gt;= 0.5</span>, see <span class="tt"><a class="el" href="#aa784360a8ec4a4626079baf1fc4ba7d2">evaluate()</a></span>, or the residual angle check fails), an index is out of range, <span class="tt">i_curve == j_curve</span> (a curve cannot be linked with itself, use <span class="tt"><a class="el" href="#a72731b25ecd508da4abc2fb8c1bd4190">writhe</a></span>) or the curves are too close </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a29a72077de9250bd464cae4b22d4766b" name="a29a72077de9250bd464cae4b22d4766b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29a72077de9250bd464cae4b22d4766b">&#9670;&#160;</a></span>eval_mt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::eval_mt </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>j_curve</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Multi-threaded version of <span class="tt"><a class="el" href="#a91abdb69bc0650b4c793551b873bf093">eval</a></span>: the segments of the first curve are distributed over <span class="tt"><a class="el" href="#a46c1f2441aa416335ca049f4cd6afc42">num_threads()</a></span> threads and the partial sums are merged; the result is checked with <span class="tt"><a class="el" href="class_l_k_1_1_big_angle.html#a1bad14bb65fd281d2e2fa8290c40a733">BigAngle::checkSigma</a></span>. Empty curves give 0. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>index of the first curve </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j_curve</td><td>index of the second curve </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the linking number </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the result is not certified, an index is out of range, <span class="tt">i_curve == j_curve</span> (a curve cannot be linked with itself, use <span class="tt"><a class="el" href="#a72731b25ecd508da4abc2fb8c1bd4190">writhe</a></span>) or the curves are too close (first error of the workers) </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad340c986808e9c92a461496d6f2739ca" name="ad340c986808e9c92a461496d6f2739ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad340c986808e9c92a461496d6f2739ca">&#9670;&#160;</a></span>evals() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::evals </td>
+          <td>(</td>
+          <td class="paramtype">std::span&lt; unsigned const &gt;</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; unsigned const &gt;</td>          <td class="paramname"><span class="paramname"><em>j_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>mat</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Matrix of certified linking numbers (column major): for <span class="tt">i_curve[0..ni-1]</span> and <span class="tt">j_curve[0..nj-1]</span> it is <span class="tt">mat[i+j*ni] = eval(i_curve[i],j_curve[j])</span>. The <span class="tt">ni*nj</span> entries are distributed over <span class="tt"><a class="el" href="#a46c1f2441aa416335ca049f4cd6afc42">num_threads()</a></span> threads. Nothing is done if <span class="tt">i_curve</span> or <span class="tt">j_curve</span> is empty. An entry asking for a curve against itself (<span class="tt">i_curve[i] == j_curve[j]</span>) is an error, detected before any computation (the output is untouched). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>indices of the curves of the rows </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j_curve</td><td>indices of the curves of the columns </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">mat</td><td>output, at least <span class="tt">ni*nj</span> entries, column major </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">mat</span> is too small, an index is out of range, an entry has <span class="tt">i_curve[i] == j_curve[j]</span> or a linking number is not certified (first error of the workers) </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa78265a3a00322b674d38c4bf365ac66" name="aa78265a3a00322b674d38c4bf365ac66"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa78265a3a00322b674d38c4bf365ac66">&#9670;&#160;</a></span>evals() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::evals </td>
+          <td>(</td>
+          <td class="paramtype">unsigned const</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ni</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned const</td>          <td class="paramname"><span class="paramname"><em>j_curve</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>nj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a></td>          <td class="paramname"><span class="paramname"><em>mat</em></span>[]&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Pointer version of the span <span class="tt"><a class="el" href="#ad340c986808e9c92a461496d6f2739ca">evals</a></span>: column major matrix of certified linking numbers, <span class="tt">mat[i+j*ni] = eval(i_curve[i],j_curve[j])</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>indices of the curves of the rows </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ni</td><td>number of rows </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j_curve</td><td>indices of the curves of the columns </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">nj</td><td>number of columns </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">mat</td><td>output, <span class="tt">ni*nj</span> entries, column major </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>see the span version </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa5fec44bfadfb766e68652a61dbb8ddf" name="aa5fec44bfadfb766e68652a61dbb8ddf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5fec44bfadfb766e68652a61dbb8ddf">&#9670;&#160;</a></span>evals() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<div class="memtemplate">
+template&lt;typename MAT&gt; <br />
+requires requires( MAT &amp; m, unsigned i, unsigned j ) { m(i,j) = <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a>(0); }</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::evals </td>
+          <td>(</td>
+          <td class="paramtype">unsigned const</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ni</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned const</td>          <td class="paramname"><span class="paramname"><em>j_curve</em></span>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>nj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">MAT &amp;</td>          <td class="paramname"><span class="paramname"><em>mat</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Same as above, but store the result in any matrix-like object with <span class="tt">mat(i,j)</span>. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">MAT</td><td>matrix type such that <span class="tt">mat(i,j) = <a class="el" href="#adc87f23f0cde07197a6c6d11c202b260" title="integer type used for linking numbers and weights">int_type(0)</a></span> is valid </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>indices of the curves of the rows </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ni</td><td>number of rows </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j_curve</td><td>indices of the curves of the columns </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">nj</td><td>number of columns </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">mat</td><td>output, <span class="tt">mat(i,j) = eval(i_curve[i],j_curve[j])</span> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>see the span version </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa784360a8ec4a4626079baf1fc4ba7d2" name="aa784360a8ec4a4626079baf1fc4ba7d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa784360a8ec4a4626079baf1fc4ba7d2">&#9670;&#160;</a></span>evaluate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::evaluate </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>j_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#adc87f23f0cde07197a6c6d11c202b260">int_type</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lk</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">T &amp;</td>          <td class="paramname"><span class="paramname"><em>fraction</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compute the linking number <span class="tt">lk</span> of curves <span class="tt">i_curve</span> and <span class="tt">j_curve</span> (single thread). The residual angle is checked as in <span class="tt"><a class="el" href="#a29a72077de9250bd464cae4b22d4766b">eval_mt</a></span> (<span class="tt"><a class="el" href="class_l_k_1_1_big_angle.html#a1bad14bb65fd281d2e2fa8290c40a733">BigAngle::checkSigma</a></span>), so that e.g. an open polyline is refused. The bound <span class="tt">fraction &lt; 0.5</span> is not enforced here (<span class="tt"><a class="el" href="#a91abdb69bc0650b4c793551b873bf093">eval</a></span> does it): the result is certified if and only if <span class="tt">fraction &lt; 0.5</span>. Empty curves give <span class="tt">lk=0, fraction=0</span>. A curve cannot be linked with itself (its self linking is the writhe, see <span class="tt"><a class="el" href="#a72731b25ecd508da4abc2fb8c1bd4190">writhe</a></span>): <span class="tt">i_curve == j_curve</span> is an error. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>index of the first curve </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j_curve</td><td>index of the second curve </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">lk</td><td>the linking number </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">fraction</td><td>error bound divided by \( 2\pi \) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if an index is out of range, if <span class="tt">i_curve == j_curve</span>, if two segments are too close (see <span class="tt"><a class="el" href="class_l_k_1_1_angle.html#ac8e182ee660b0eaccca34890a77f4278">Angle::build</a></span>) or if the residual angle check fails (e.g. an open polyline) </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0a4a5df45a421edfb22456306f13d94e" name="a0a4a5df45a421edfb22456306f13d94e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a4a5df45a421edfb22456306f13d94e">&#9670;&#160;</a></span>init_curve()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::init_curve </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ncurve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>x</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>y</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a></td>          <td class="paramname"><span class="paramname"><em>z</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Start curve <span class="tt">ncurve</span> (previous content discarded) with first point <span class="tt">[x,y,z]</span>. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">ncurve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>x coordinate of the point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">y</td><td>y coordinate of the point </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">z</td><td>z coordinate of the point </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">ncurve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a80f70043efeb0995d1856f289b31c9ad" name="a80f70043efeb0995d1856f289b31c9ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80f70043efeb0995d1856f289b31c9ad">&#9670;&#160;</a></span>lk_computed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::lk_computed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>number of linking numbers computed so far </dd></dl>
+
+</div>
+</div>
+<a id="a46c1f2441aa416335ca049f4cd6afc42" name="a46c1f2441aa416335ca049f4cd6afc42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46c1f2441aa416335ca049f4cd6afc42">&#9670;&#160;</a></span>num_threads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::num_threads </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>number of worker threads used by <span class="tt"><a class="el" href="#a29a72077de9250bd464cae4b22d4766b">eval_mt</a></span>, <span class="tt"><a class="el" href="#a2b09be98225a133026a8010fc4736213">writhe_mt</a></span>, <span class="tt"><a class="el" href="#ad340c986808e9c92a461496d6f2739ca">evals</a></span> </dd></dl>
+
+</div>
+</div>
+<a id="a31a6b9598453711c14019a7b5544d8d0" name="a31a6b9598453711c14019a7b5544d8d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a31a6b9598453711c14019a7b5544d8d0">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::reset </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>ncurve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>reserve_pnts</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Empty curve <span class="tt">ncurve</span> and reserve memory for <span class="tt">reserve_pnts</span> points. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">ncurve</td><td>curve index in <span class="tt">[0,tot_curve)</span> </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">reserve_pnts</td><td>number of points to reserve (0: no reservation) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if <span class="tt">ncurve</span> is out of range </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="af3a711bbf11677134a3a38310795c996" name="af3a711bbf11677134a3a38310795c996"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3a711bbf11677134a3a38310795c996">&#9670;&#160;</a></span>set_num_threads()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::set_num_threads </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>n</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Set the number of worker threads. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">n</td><td>number of threads, 0 means <span class="tt">std::thread::hardware_concurrency()</span> </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a64377239fed26d885948628c81a6a872" name="a64377239fed26d885948628c81a6a872"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64377239fed26d885948628c81a6a872">&#9670;&#160;</a></span>setup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::setup </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>tot_curve</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Initialize the class for <span class="tt">tot_curve</span> curves (all stored curves are discarded and the number of threads is reset to the default). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">tot_curve</td><td>number of curves </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a72731b25ecd508da4abc2fb8c1bd4190" name="a72731b25ecd508da4abc2fb8c1bd4190"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72731b25ecd508da4abc2fb8c1bd4190">&#9670;&#160;</a></span>writhe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::writhe </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>err</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Writhe of curve <span class="tt">i_curve</span> (single thread): the Gauss double integral of the curve with itself divided by \( 4\pi \), computed as the sum of the angles subtended by each pair of non adjacent segments. The value is not an integer in general, <span class="tt">err</span> bounds its absolute error. Empty curves give 0. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>index of the curve </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">err</td><td>bound of the absolute error of the result </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the writhe </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the index is out of range or two segments are too close </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a2b09be98225a133026a8010fc4736213" name="a2b09be98225a133026a8010fc4736213"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b09be98225a133026a8010fc4736213">&#9670;&#160;</a></span>writhe_mt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> <a class="el" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a>&lt; T &gt;::writhe_mt </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>i_curve</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ae67ed7165b20602f364a77e599095e08">real_type</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>err</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Multi-threaded version of <span class="tt"><a class="el" href="#a72731b25ecd508da4abc2fb8c1bd4190">writhe</a></span> using <span class="tt"><a class="el" href="#a46c1f2441aa416335ca049f4cd6afc42">num_threads()</a></span> threads. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">i_curve</td><td>index of the curve </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">err</td><td>bound of the absolute error of the result </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the writhe </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the index is out of range or two segments are too close (first error of the workers) </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li>toolbox/src/<a class="el" href="linking__number_8hh_source.html">linking_number.hh</a></li>
+</ul>
+</div><!-- contents -->
+<!-- start footer part -->
+<hr class="footer"/><address class="footer"><small>
+Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0
+</small></address>
+</div><!-- doc-content -->
+</body>
+</html>
+</div>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

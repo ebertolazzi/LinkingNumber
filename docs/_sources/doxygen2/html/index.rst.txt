@@ -1,0 +1,21 @@
+.. meta::962a665b8d662c60398dd12de41683f8ff16ad63b9c462b09acf1e2f2a1fa70d91460301f43a345e13f8b4e26ea101883a6168e471888abc4c098f58951a720b
+
+:orphan:
+
+.. title:: LinkingNumber (MATLAB): LinkingNumber MATLAB toolbox
+
+LinkingNumber (MATLAB)
+======================
+
+.. toctree::
+   :caption: Main Page
+   :maxdepth: 2
+   :hidden:
+
+   Files <files_files>
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: index.html

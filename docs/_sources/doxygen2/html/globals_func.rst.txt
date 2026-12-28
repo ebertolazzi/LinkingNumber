@@ -1,0 +1,14 @@
+.. meta::a78adbc11ec697872de707ec0c134d6431b72444e1c63888f9e5a6f0b1eb60e599c05508db9daa89e8b126cd2e98e3296e06805ca9348bde1470f38369b4fac2
+
+:orphan:
+
+.. title:: LinkingNumber (MATLAB): File Members
+
+File Members
+============
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: globals_func.html

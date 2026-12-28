@@ -1,0 +1,87 @@
+\documentclass[tikz,border=7pt,11pt]{standalone}
+\usepackage{amsmath,bm}
+\usetikzlibrary{arrows.meta,calc,angles,quotes}
+\definecolor{LKnavy}{RGB}{24,46,78}
+\definecolor{LKteal}{RGB}{0,112,112}
+\definecolor{LKcoral}{RGB}{181,65,48}
+\begin{document}
+% Figure panel (c): angle error produced by a perturbation of size at most delta of the
+% point (x,y) at distance R from the origin (geometric problem of Lemma on angle error).
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.82,
+  line cap=round,
+  line join=round,
+  axis/.style={->, LKnavy, line width=0.95pt},
+  rayMain/.style={LKnavy!75, line width=0.9pt},
+  rayTan/.style={LKcoral, line width=1.15pt},
+  halo/.style={preaction={draw, white, line width=3.2pt, opacity=0.85}},
+  lbl/.style={font=\normalsize, inner sep=1.2pt}
+]
+  \pgfmathsetmacro{\Cx}{5.0}
+  \pgfmathsetmacro{\Cy}{3.4}
+  \pgfmathsetmacro{\R}{sqrt(\Cx*\Cx+\Cy*\Cy)}
+  \pgfmathsetmacro{\dl}{1.15}
+  \pgfmathsetmacro{\phi}{atan2(\Cy,\Cx)}
+  \pgfmathsetmacro{\al}{asin(\dl/\R)}
+  \pgfmathsetmacro{\dd}{sqrt(\R*\R-\dl*\dl)}
+
+  % Settori angolari (disegnati prima delle rette per non coprirne i tratti)
+  \fill[LKcoral!16] (0,0) -- (\phi:2.7) arc (\phi:\phi+\al:2.7) -- cycle;
+  \fill[LKteal!18]  (0,0) -- (\phi-\al:2.7) arc (\phi-\al:\phi:2.7) -- cycle;
+  \draw[LKcoral!85!black, line width=0.8pt] (\phi:2.7) arc (\phi:\phi+\al:2.7);
+  \draw[LKteal!85!black,  line width=0.8pt] (\phi-\al:2.7) arc (\phi-\al:\phi:2.7);
+
+  % Assi cartesiani
+  \draw[axis] (-0.7,0) -- (7.8,0) node[right, lbl] {$x$};
+  \draw[axis] (0,-0.7) -- (0,5.8) node[above, lbl] {$y$};
+
+  % Disco di perturbazione di raggio delta
+  \filldraw[fill=LKteal!22, draw=LKteal!90!black, line width=1.05pt] (\Cx,\Cy) circle (\dl);
+
+  % Raggio verso il centro del disco e tangenti
+  \draw[rayMain] (0,0) -- (\Cx,\Cy);
+  \draw[halo, rayTan] (0,0) -- (\phi+\al:\dd);
+  \draw[halo, rayTan, LKteal] (0,0) -- (\phi-\al:\dd);
+
+  % Raggio tangente dal centro del disco al punto di tangenza (ortogonale alla tangente)
+  \draw[LKcoral!75!black, densely dashed, line width=0.85pt] (\Cx,\Cy) -- (\phi+\al:\dd);
+  \draw[LKteal!75!black,  densely dashed, line width=0.65pt, opacity=0.75] (\Cx,\Cy) -- (\phi-\al:\dd);
+
+  \coordinate (O) at (0,0);
+  \coordinate (C) at (\Cx,\Cy);
+  \coordinate (T) at (\phi+\al:\dd);
+  \coordinate (B) at (\phi-\al:\dd);
+  \pic[draw=LKcoral,angle radius=5pt] {right angle=O--T--C};
+  \pic[draw=LKteal,angle radius=5pt] {right angle=C--B--O};
+  % Punti notevoli
+  \foreach \pt in {(0,0), (\Cx,\Cy)} {
+    \fill[white] \pt circle (3pt);
+    \fill[LKnavy] \pt circle (2pt);
+  }
+  \fill[LKcoral!90!black] (\phi+\al:\dd) circle (1.8pt);
+  \fill[LKteal!90!black]  (\phi-\al:\dd) circle (1.8pt);
+
+  % Etichette punti
+  \node[below right=3pt, LKnavy, lbl] at (\Cx,\Cy) {$(x,y)$};
+
+  % Etichette angoli alpha (con leggero scostamento radiale per non toccare gli archi)
+  \node[LKcoral!85!black, lbl] at (\phi+0.5*\al:3.25) {$\alpha$};
+  \node[LKteal!85!black,  lbl] at (\phi-0.5*\al:3.25) {$\alpha$};
+
+  % Etichette lunghezze R, d, delta
+  \path (0,0) -- (\Cx,\Cy) node[pos=0.78, below right=1pt, LKnavy!85, lbl] {$R$};
+  \path (0,0) -- (\phi+\al:\dd) node[pos=0.64, above, sloped, LKcoral!85!black, lbl] {$d$};
+
+  \coordinate (MidDelta) at ($(\Cx,\Cy)!0.5!(\phi+\al:\dd)$);
+  \node[
+    above right=1pt,
+    lbl,
+    LKcoral!85!black,
+    fill=white,
+    fill opacity=0.82,
+    text opacity=1,
+    rounded corners=1pt
+  ] at (MidDelta) {$\delta$};
+\end{tikzpicture}
+\end{document}

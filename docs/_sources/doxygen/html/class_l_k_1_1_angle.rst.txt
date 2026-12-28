@@ -1,0 +1,14 @@
+.. meta::6020422975fed863d6c6b5b22997a5b12206134bc7b524b4db1273f1605c3b94774cfe3cb102c7d09807008ec75fff545b6e58b17368a55e1235162508a7fd9f
+
+:orphan:
+
+.. title:: LinkingNumber: LK::Angle&lt; T &gt; Class Template Reference
+
+Angle&lt; T &gt; Class Template Reference
+=========================================
+
+.. container:: doxygen-content
+
+   
+   .. raw:: html
+     :file: class_l_k_1_1_angle.html

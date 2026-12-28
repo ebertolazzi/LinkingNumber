@@ -1,0 +1,22 @@
+% Shared preamble of the standalone figures: same palette, fonts and macros as main.tex.
+% Each figure: \documentclass[tikz,border=2pt,11pt]{standalone} \input{lkfig-preamble} ...
+\usepackage{amssymb}
+\usepackage{unicode-math}
+\setmainfont{FiraSans}[Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic]
+\setsansfont{FiraSans}[Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic]
+\setmathfont{FiraMath-Regular.otf}
+\setmathfont{latinmodern-math.otf}[range={cal,bfcal}]
+% glyphs missing in Fira Math
+\setmathfont{LibertinusMath-Regular.otf}[range={"2216,"2A01,"25B7},Scale=MatchUppercase]
+\unimathsetup{mathrm=sym}
+\providecommand{\bm}[1]{\symbfit{#1}}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+% palette (identical to main.tex)
+\definecolor{LKnavy}{HTML}{12355B}
+\definecolor{LKteal}{HTML}{00798C}
+\definecolor{LKcoral}{HTML}{D1495B}
+\definecolor{LKgold}{HTML}{C98A12}
+\definecolor{LKpaper}{HTML}{F6F9FC}

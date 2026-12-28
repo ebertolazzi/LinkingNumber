@@ -1,0 +1,36 @@
+\documentclass[tikz,border=7pt,11pt]{standalone}
+\usepackage{amsmath,bm}
+\usetikzlibrary{arrows.meta,calc,angles,quotes}
+\definecolor{LKnavy}{RGB}{24,46,78}
+\definecolor{LKteal}{RGB}{0,112,112}
+\definecolor{LKcoral}{RGB}{181,65,48}
+\begin{document}
+% Figure panel (a): the regions Q^+ and Q^- of the plane with the origin removed.
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.48,
+  line cap=round,
+  line join=round,
+  axis/.style={->, LKnavy, line width=1pt},
+  lbl/.style={font=\large, inner sep=2pt}
+]
+  % Regioni del piano (semipiano superiore e inferiore)
+  \fill[LKteal!12]  (-5,0) rectangle (5,5);
+  \fill[LKcoral!12] (-5,-5) rectangle (5,0);
+
+  \draw[LKnavy!35, line width=0.5pt] (-5,-5) rectangle (5,5);
+  \draw[axis] (0,-5.4) -- (0,5.8) node[above] {$y$};
+  \draw[axis] (-5.4,0) -- (5.8,0) node[right] {$x$};
+  \draw[line width=2pt,LKteal] (-5,0) -- (0,0);
+  \draw[line width=2pt,LKcoral] (0,0) -- (5,0);
+
+  % Etichette delle regioni Q^+ e Q^- con badge discreto
+  \node[LKteal!75!black, lbl]
+    at (2.5,2.7) {$Q^+$};
+  \node[LKcoral!85!black, lbl]
+    at (2.5,-2.7) {$Q^-$};
+
+  % Origine rimossa (cerchio vuoto)
+  \filldraw[fill=white, draw=LKnavy, line width=1.2pt] (0,0) circle (4.2pt);
+\end{tikzpicture}
+\end{document}

@@ -1,78 +1,75 @@
+// Writhe and linking number of small polygons, single precision.
 #include "linking_number.hh"
+#include "check.hh"
+
 #include <cmath>
-#include <limits>
+#include <iostream>
+#include <vector>
 
-using namespace std;
-
-//typedef LK::LinkingNumber<long double> LK_class;
-//typedef LK::LinkingNumber<double> LK_class;
-typedef LK::LinkingNumber<float> LK_class;
-
+namespace {
+  using LK_class = LK::LinkingNumber<float>;
+}
 
 int
 main() {
 
   LK_class lk(3);
 
-  cout << "\n\n\n\nTest N.1\n\n\n\n";
-
   lk.reset(0);
   lk.reset(1);
   lk.reset(2);
 
-  std::vector<LK_class::pnt3> c1, c2;
+  // user defined point type (members x, y, z)
+  std::vector<LK_class::pnt3> c1 = {
+    {0,0,0}, {1,0,0}, {1,1,0}, {0,1,0}
+  };
 
-  c1.clear();
-  c2.clear();
+  // square traversed twice: weights are all 1 so the curve is wound twice
+  std::vector<LK_class::pnt3> c2 = {
+    {0.5f,0.5f,-1}, {0.5f,0.5f,1}, {1.5f,1.5f,1}, {1.5f,1.5f,-1},
+    {0.5f,0.5f,-1}, {0.5f,0.5f,1}, {1.5f,1.5f,1}, {1.5f,1.5f,-1}
+  };
 
-  LK_class::pnt3 p0 = {0,0,0};
-  LK_class::pnt3 p1 = {1,0,0};
-  LK_class::pnt3 p2 = {1,1,0};
-  LK_class::pnt3 p3 = {0,1,0};
+  LK_class::real_type err = -1;
 
-  c1.push_back(p0);
-  c1.push_back(p1);
-  c1.push_back(p2);
-  c1.push_back(p3);
+  int const L = lk.eval( c1, c2 );
+  std::cout << "lk = " << L << '\n';
+  CHECK( L == 2 );
 
-  LK_class::pnt3 q0 = {0.5,0.5,-1};
-  LK_class::pnt3 q1 = {0.5,0.5, 1};
-  LK_class::pnt3 q2 = {1.5,1.5, 1};
-  LK_class::pnt3 q3 = {1.5,1.5,-1};
+  float const w0 = lk.writhe( 0, err );
+  std::cout << "wh(0) = " << w0 << '\n';
+  CHECK( std::abs(w0) < 1e-6f );
+  CHECK( err >= 0 && err < 1 );
 
-  c2.push_back(q0);
-  c2.push_back(q1);
-  c2.push_back(q2);
-  c2.push_back(q3);
-  c2.push_back(q0);
-  c2.push_back(q1);
-  c2.push_back(q2);
-  c2.push_back(q3);
+  float const w1 = lk.writhe( 1, err );
+  std::cout << "wh(1) = " << w1 << '\n';
+  CHECK( std::abs(w1) < 1e-6f );
 
-  LK_class::real_type err;
+  int const ncurve = 2;
 
-  cout << "lk = " << lk.eval( c1, c2 ) << '\n';
-  cout << "wh(0) = " << lk.writhe( 0, err ) << '\n';
-  cout << "wh(1) = " << lk.writhe( 1, err  ) << '\n';
-
-  int ncurve = 2;
-
-  lk.init_curve( ncurve, 0.0, 1.0, 0.0 );
-  lk.add_point( ncurve, 0.0, 0.0,-1.0 );
-  lk.add_point( ncurve, 0.0, 0.0, 1.0 );
-  lk.add_point( ncurve, 1.0, 0.0, 0.0 );
-  lk.add_point( ncurve, -1.0, -1.0, 0.0 );
+  lk.init_curve( ncurve, 0.0f, 1.0f, 0.0f );
+  lk.add_point( ncurve, 0.0f, 0.0f,-1.0f );
+  lk.add_point( ncurve, 0.0f, 0.0f, 1.0f );
+  lk.add_point( ncurve, 1.0f, 0.0f, 0.0f );
+  lk.add_point( ncurve,-1.0f,-1.0f, 0.0f );
   lk.close_curve( ncurve );
-  cout << "wh(2) = " << lk.writhe( 2, err ) << '\n';
+  float w2 = lk.writhe( ncurve, err );
+  std::cout << "wh(2) = " << w2 << '\n';
+  CHECK( std::abs(w2 - (-0.920226f)) < 1e-5f );
+  float w2mt = lk.writhe_mt( ncurve, err );
+  CHECK( std::abs(w2mt - w2) < 1e-5f );
 
-  lk.init_curve( ncurve, 0.0, 1.1, 0.0 );
-  lk.add_point( ncurve, 0.0, 0.0,-1.0 );
-  lk.add_point( ncurve, 0.0, 0.0, 1.0 );
-  lk.add_point( ncurve, 1.0, 0.0, 0.0 );
-  lk.add_point( ncurve, -1.0, -1.0, 0.0 );
+  lk.init_curve( ncurve, 0.0f, 1.1f, 0.0f );
+  lk.add_point( ncurve, 0.0f, 0.0f,-1.0f );
+  lk.add_point( ncurve, 0.0f, 0.0f, 1.0f );
+  lk.add_point( ncurve, 1.0f, 0.0f, 0.0f );
+  lk.add_point( ncurve,-1.0f,-1.0f, 0.0f );
   lk.close_curve( ncurve );
-  cout << "wh(2) = " << lk.writhe( 2, err ) << '\n';
+  w2 = lk.writhe( ncurve, err );
+  std::cout << "wh(2) = " << w2 << '\n';
+  CHECK( std::abs(w2 - (-0.916764f)) < 1e-5f );
+  w2mt = lk.writhe_mt( ncurve, err );
+  CHECK( std::abs(w2mt - w2) < 1e-5f );
 
-
-  return 0;
+  return lktest::finish("test2");
 }
