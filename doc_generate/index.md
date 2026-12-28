@@ -12,6 +12,11 @@ Certified computation of the linking number and of the writhe of closed
 polygonal curves: a C++20 library with a MATLAB interface.
 </p>
 
+<p class="spl-tagline">
+Source code on GitHub:
+<a href="https://github.com/ebertolazzi/LinkingNumber">ebertolazzi/LinkingNumber</a>
+</p>
+
 Given two closed curves $\mathbf{p}$ and $\mathbf{q}$ in $\mathbb{R}^3$ that
 do not intersect, the **linking number** is the Gauss double integral
 
@@ -67,7 +72,7 @@ The MEX functions `lk` and `writhe`.
 :link: citation
 :link-type: doc
 
-The arXiv paper describing the method, the Zenodo DOI and related works.
+The arXiv paper describing the method, the source repository and related works.
 :::
 
 :::{grid-item-card} {octicon}`law;1.5em;sd-mr-1` License & author

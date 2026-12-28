@@ -8,8 +8,8 @@ The algorithm implemented in the library is described in
 > *Efficient computation of Linking number with certification*, 2019,
 > [arXiv:1912.13121](https://arxiv.org/abs/1912.13121).
 
-To cite specifically the software use the Zenodo DOI:
-[![DOI](https://zenodo.org/badge/358880071.svg)](https://zenodo.org/badge/latestdoi/358880071)
+The source code is available on GitHub:
+<https://github.com/ebertolazzi/LinkingNumber>.
 
 ```bibtex
 @misc{Bertolazzi2019LinkingNumber,

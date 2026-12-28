@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://ebertolazzi.github.io/LinkingNumber/"><img src="https://img.shields.io/badge/docs-online-0a7c86" alt="Documentation"></a>
   <a href="https://arxiv.org/abs/1912.13121"><img src="https://img.shields.io/badge/arXiv-1912.13121-b31b1b" alt="arXiv"></a>
-  <a href="https://zenodo.org/badge/latestdoi/358880071"><img src="https://zenodo.org/badge/358880071.svg" alt="DOI"></a>
   <img src="https://img.shields.io/badge/C%2B%2B-20-1f3a93" alt="C++20">
   <img src="https://img.shields.io/badge/MATLAB-R2018a%2B-e16737" alt="MATLAB">
 </p>
@@ -301,8 +300,7 @@ Citation
 --------
 
 If you use this work, please cite one or more of the works listed in the References section.
-To cite specifically the software use the
-[![DOI](https://zenodo.org/badge/358880071.svg)](https://zenodo.org/badge/latestdoi/358880071) of Zenodo service.
+The source code is available at <https://github.com/ebertolazzi/LinkingNumber>.
 
 References
 ----------
