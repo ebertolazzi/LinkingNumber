@@ -24,10 +24,10 @@ function CompileLK( varargin )
   if debug, opt = '-g -O0'; else, opt = '-O2'; end
 
   if ispc
-    cxxflags = ['COMPFLAGS="$COMPFLAGS /std:c++20 /W3 /EHsc ', strrep(opt,'-O','/O'), '"'];
+    cxxflags = ['COMPFLAGS="$COMPFLAGS /std:c++20 /W3 /EHsc /fp:strict ', strrep(opt,'-O','/O'), '"'];
     if debug, cxxflags = strrep( cxxflags, '-g', '/Zi' ); end
   else
-    cxxflags = ['CXXFLAGS="$CXXFLAGS -std=c++20 -Wall -Wextra ', opt, '"'];
+    cxxflags = ['CXXFLAGS="$CXXFLAGS -std=c++20 -Wall -Wextra -ffp-contract=off -fno-fast-math ', opt, '"'];
   end
 
   for k = 1:numel( names )

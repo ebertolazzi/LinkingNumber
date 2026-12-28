@@ -10,6 +10,7 @@
 #   rake doc        build the documentation site in doc_generate/build/html
 #   rake doc_install build it and copy it into docs/ (GitHub Pages)
 #   rake doc_clean  remove the generated documentation in doc_generate/
+#   rake calgo      build the ACM TOMS (CALGO) software zip in build/toms
 #   rake paper      build doc_latex/main.pdf with latexmk -lualatex
 #   rake timing     timing benchmark vs Qu & James (cached in bench/timing_db.csv)
 #   rake timing_NAME re-run one test; rake timing_list, rake timing_table
@@ -275,6 +276,11 @@ task :timing_table do
     end
   end
   puts "table rows written to #{TIMING_TEX}"
+end
+
+desc 'Build the ACM TOMS / CALGO software zip in build/toms/LinkingNumber_TOMS.zip'
+task :calgo do
+  run(File.join(ROOT, 'tools', 'make_toms_package.sh'))
 end
 
 desc 'Remove the build/ directory'

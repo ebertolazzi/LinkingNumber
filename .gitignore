@@ -36,3 +36,5 @@ doc_latex/*.xdv
 external/
 bench/results*.csv
 bench/results*.log
+userManual.pdf
+doc_latex/cover_letter.*

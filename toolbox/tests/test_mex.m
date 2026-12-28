@@ -1,7 +1,7 @@
 function test_mex
 %TEST_MEX  Self-checking tests of the MEX files lk and writhe.
 %   Run from MATLAB after "setup" and building the MEX files:
-%     cd toolbox; setup; test_mex
+%     cd toolbox; setup; addpath tests; test_mex
 
   A  = circle( 0, 0, 0, 1, 'xy', 60 );     % 3 x n, unit circle in the xy plane
   B  = circle( 1, 0, 0, 1, 'xz', 60 );     % Hopf partner of A

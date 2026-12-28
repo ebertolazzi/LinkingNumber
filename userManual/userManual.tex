@@ -1,0 +1,837 @@
+% LinkingNumber -- User Manual (supplement to the ACM TOMS Algorithm submission)
+% Standalone: article class, pdflatex, standard TeX Live packages only.
+% Build:  latexmk -pdf userManual.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------- listings
+\lstdefinelanguage{CPP20}[11]{C++}{%
+  morekeywords={concept,requires,consteval,constinit,co_await,co_return,co_yield,char8_t}}
+\lstdefinestyle{base}{%
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  commentstyle=\color{green!35!black}\itshape,
+  keywordstyle=\color{blue!60!black},
+  stringstyle=\color{red!50!black},
+  frame=single,
+  rulecolor=\color{black!30},
+  framesep=3pt,
+  xleftmargin=2pt,xrightmargin=2pt,
+  aboveskip=6pt,belowskip=4pt}
+\lstdefinestyle{cpp}{style=base,language=CPP20}
+\lstdefinestyle{sig}{style=base,language=CPP20,basicstyle=\ttfamily\footnotesize,frame=none,
+  backgroundcolor=\color{black!5},framesep=2pt,aboveskip=4pt,belowskip=2pt}
+\lstdefinestyle{matlab}{style=base,language=Matlab}
+\lstdefinestyle{shell}{style=base,language=bash,commentstyle=\color{green!35!black}\itshape}
+\lstdefinestyle{out}{style=base,language={},basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{black!4}}
+\lstset{style=cpp}
+
+\newcommand{\code}[1]{\lstinline[style=base,frame=none,basicstyle=\ttfamily\small]|#1|}
+\newcommand{\LK}{\textsc{LinkingNumber}}
+\newcommand{\eps}{u}                      % unit roundoff
+
+\title{\LK\ \\[2pt] \large Certified Linking Number and Writhe of Closed Polygonal Curves\\[4pt]
+       User Manual, version 1.1.0}
+\author{Enrico Bertolazzi\\[2pt]
+  \small Dipartimento di Ingegneria Industriale, Universit\`a degli Studi di Trento\\
+  \small \texttt{enrico.bertolazzi@unitn.it}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+% =====================================================================
+\section{Overview}
+\label{sec:overview}
+
+\LK\ computes, for closed polygonal curves in $\mathbb{R}^3$, the \emph{linking number} of
+two disjoint curves and the \emph{writhe} of a single curve, with a rigorous bound of the
+floating point error.  The linking number is an integer: the code returns it only if the
+accumulated error bound proves that the rounded result is the exact one (the result is
+\emph{certified}).  The mathematics (Gauss integral on polygons as a sum of solid angles,
+error analysis, constants) is described in the accompanying article and is not repeated
+here; the notation used in this manual (unit roundoff $u$, constants, error
+bound) is that of the article.
+
+This manual covers what is not in the article: requirements, installation, the complete
+user interface of the two supplied interfaces (a C++20 library and two MATLAB MEX functions),
+file formats, examples with real output, and practical advice.
+
+\subsection{Implementation details}
+\label{sec:impl}
+
+\begin{itemize}
+\item \textbf{Library.} One header, \code{linking\_number.hh}, and one source file,
+  \code{linking\_number.cc}, both in \code{CPP/toolbox/src}. Everything lives in namespace
+  \code{LK}. The classes are templates over \code{float}, \code{double} and
+  \code{long double}; the three instantiations are compiled into the library
+  (\code{extern template}), so the header can be used without recompiling the numerical
+  code.
+\item \textbf{Classes.} \code{LK::LinkingNumber<T>} is the user class (storage of the
+  curves, linking number, writhe, multi-threading). \code{LK::Angle<T>} (angle subtended
+  by a pair of segments, procedure \texttt{buildAngle} of the article) and
+  \code{LK::BigAngle<T>} (sum of angles with error propagation, procedure \texttt{link})
+  are the building blocks and are public. \code{LK::Constants<T>} holds the constants of
+  the error analysis. Vectors are \code{LK::Vec3<T> = std::array<T,3>}.
+\item \textbf{Curves.} A curve is a sequence of segments, each with an integer weight
+  (weight 0: ignored; $w>1$: the segment counts $w$ times; negative: reversed
+  orientation). Closed polygons loaded with \code{add\_curve} have all weights equal to $1$.
+\item \textbf{Cost.} Evaluating one pair of curves with $N$ and $M$ segments costs $O(NM)$.
+  The library does no spatial search: selecting which pairs to evaluate is left to the
+  caller (see Section~\ref{sec:advice}).
+\item \textbf{Threads.} \code{eval\_mt}, \code{writhe\_mt} and \code{evals} use
+  \code{std::jthread}; the default number of threads is
+  \code{std::thread::hardware\_concurrency()}. Const evaluation methods may be called
+  concurrently; methods that modify the curves may not.
+\item \textbf{Errors.} Every failure throws \code{LK::Error} (derived from
+  \code{std::runtime\_error}); the MEX functions convert it to a MATLAB error.
+\item \textbf{Floating point policy.} The error bounds hold for the coordinates as stored,
+  with binary rounding to nearest, no fused multiply-add contraction, no reassociation,
+  and no harmful overflow or underflow. The CMake targets compile the library with
+  \code{-fno-fast-math -ffp-contract=off} (GCC, Clang) or \code{/fp:strict} (MSVC). Any
+  other build system must do the same (Section~\ref{sec:matlabbuild}).
+\item \textbf{MATLAB.} The MEX functions \code{lk} and \code{writhe} always work in
+  \code{double}.
+\item \textbf{Licence.} BSD-style, see \code{Doc/LICENSE}.
+\end{itemize}
+
+% =====================================================================
+\section{Requirements and dependencies}
+\label{sec:req}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}L{3.0cm}L{3.0cm}L{4.4cm}L{3.9cm}@{}}
+\toprule
+Component & Needed for & Required & Tested (this manual)\\
+\midrule
+C++20 compiler (\code{<ranges>}, \code{<span>}, concepts, \code{std::jthread}) &
+  library, tests, benchmark &
+  Clang 15+, GCC 11+, MSVC 2019 16.11+ (minima stated by the project; only Clang is
+  tested here) &
+  Apple clang 21.0.0 (\code{arm64-apple-darwin}), macOS 27.3, Apple M4 Max\\
+CMake & C++ build & $\ge 3.21$ & 4.5.2\\
+Threads (\code{Threads::Threads}) & library & found by CMake (POSIX threads / Win32) &
+  system library\\
+MATLAB & MEX functions & R2018a or later (interleaved complex API \code{-R2018a}) and a
+  C++20 compiler configured with \code{mex -setup C++} & R2026b, Xcode Clang++\\
+Eigen 3 & benchmark \code{fln\_discretize}, \code{verifycurves} & $\ge 3.3$ & 3.4.0\\
+OpenMP & same & OpenMP 3.1 (Apple clang: Homebrew \code{libomp}) & libomp 23.1.8
+  (OpenMP 5.1)\\
+gflags & only to build \code{verifycurves} & 2.x & 2.3.1\\
+Qu \& James code & benchmark reference & \code{github.com/antequ/fastlinkingnumbers}
+  & commit \texttt{c2b4e23}\\
+bash, awk, perl or \code{timeout} & \code{run\_bench.sh} & POSIX tools & macOS system tools\\
+\bottomrule
+\end{tabular}
+\caption{Dependencies.\label{tab:deps} The C++ library and the tests need nothing beyond the compiler, CMake
+and the standard library.}
+\end{table}
+
+Linux is supported through the same CMake files: the sources contain no platform specific
+code. It has \emph{not} been tested for this manual. The benchmark dependencies (Eigen,
+OpenMP, gflags, Qu \& James code) are optional and are only required to reproduce the
+comparison of the article.
+
+\medskip
+To rebuild this manual one needs \code{latexmk} and a standard TeX Live
+(\code{pdflatex}; packages \texttt{listings}, \texttt{hyperref}, \texttt{booktabs},
+\texttt{amsmath}, \texttt{enumitem}, \texttt{xcolor}, \texttt{lmodern}):
+\begin{lstlisting}[style=shell]
+cd userManual && latexmk -pdf userManual.tex
+\end{lstlisting}
+
+% =====================================================================
+\section{Installation and running the tests}
+\label{sec:install}
+
+\subsection{Package layout}
+
+\begin{center}\small
+\begin{tabular}{@{}L{4.3cm}L{11.0cm}@{}}
+\texttt{userManual.pdf}, \texttt{userManual/} & this manual and its sources; example programs in \texttt{userManual/examples}\\
+\texttt{CPP/} & C++ project: \texttt{CMakeLists.txt}, \texttt{cmake/}, \texttt{toolbox/src} (\texttt{linking\_number.hh}, \texttt{linking\_number.cc}), \texttt{tests-cpp/}, \texttt{bench/}, \texttt{expected\_output/}, \texttt{run\_all\_tests.sh}\\
+\texttt{Matlab/} & toolbox: \texttt{src}, \texttt{src\_mex}, \texttt{lib} (help text of \code{lk}, \code{writhe}), \texttt{tests}, \texttt{CompileLK.m}, \texttt{setup.m}\\
+\texttt{Doc/} & \texttt{LICENSE}, \texttt{README}\\
+\end{tabular}
+\end{center}
+
+All commands below are given relative to the top level directory of the package.
+
+\subsection{C++ library and tests}
+
+\begin{lstlisting}[style=shell]
+cd CPP
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release     # Release is the default if omitted
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure         # 8 tests
+\end{lstlisting}
+
+CMake options (all \code{ON}/\code{OFF} unless stated):
+\begin{center}\small
+\begin{tabular}{@{}lp{9.6cm}@{}}
+\toprule
+\texttt{LK\_BUILD\_TESTS} & build the tests (default \code{ON} when top level)\\
+\texttt{LK\_INSTALL} & generate the install rules (default \code{ON} when top level)\\
+\texttt{LK\_WARNINGS\_AS\_ERRORS} & \code{-Werror} / \code{/WX} (default \code{OFF})\\
+\texttt{LK\_SANITIZE} & string, e.g. \texttt{"address,undefined"} (GCC/Clang)\\
+\texttt{LK\_BUILD\_MATLAB}, \texttt{LK\_BUILD\_DOCS} & developer options of the source
+repository (MEX through CMake, Doxygen); not used with this package, see
+Section~\ref{sec:matlabbuild}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The \code{ctest} run executes eight programs (about 7\,s on the tested machine):
+\begin{center}\small
+\begin{tabular}{@{}L{3.3cm}L{11.3cm}@{}}
+\toprule
+Test & Content; last line printed\\
+\midrule
+\texttt{test1} & perturbed rosette vs.\ 5-foil knot for 10--640 segments (regression values),
+  and a curve winding 1231 times around another, single and multi-threaded;
+  \texttt{test1: all checks passed (24)}\\
+\texttt{test2} & writhe and linking number in single precision, user point type;
+  \texttt{test2: all checks passed (8)}\\
+\texttt{test3} & API, concepts, all \code{add\_curve} flavours, \code{evals}, threads,
+  error handling; \texttt{test3: all checks passed (52)}\\
+\texttt{test\_vec3}, \texttt{test\_angle}, \texttt{test\_curves}, \texttt{test\_lk},
+\texttt{test\_writhe} & unit tests of \code{norm3}/\code{dot3}/\code{cross}/\code{Constants},
+  \code{Angle}/\code{BigAngle}, curve loading, linking number and writhe on analytic
+  links; last line, e.g.
+  \texttt{test\_lk: 48 test case(s), 2332 check(s), 0 failure(s)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each unit test executable accepts a substring filter as first argument and \texttt{-l} to
+list its test cases. The exit status is nonzero if any check fails.
+
+\paragraph{Expected output.}
+\code{test1} and \code{test2} print numerical results. On the tested machine
+\code{build/test1} prints
+\begin{lstlisting}[style=out]
+nseg = 10  lk = 3
+nseg = 20  lk = -15
+nseg = 40  lk = -15
+nseg = 80  lk = -15
+nseg = 160  lk = -15
+nseg = 320  lk = -15
+nseg = 640  lk = -15
+lk (1231 expected) = 1231
+test1: all checks passed (24)
+\end{lstlisting}
+and \code{build/test2}
+\begin{lstlisting}[style=out]
+lk = 2
+wh(0) = 0
+wh(1) = 0
+wh(2) = -0.920226
+wh(2) = -0.916764
+test2: all checks passed (8)
+\end{lstlisting}
+The reference outputs of all the C++ tests are stored in \code{CPP/expected\_output/<test>.txt}.
+The script \code{CPP/run\_all\_tests.sh} configures and builds the project and runs every test,
+comparing its output with the corresponding file by \code{diff}. It prints \code{OK},
+\code{DIFF} or \code{FAIL} for each test and exits with a nonzero status if any test fails or
+differs. The option \code{--update} rewrites the reference files.%
+\footnote{Equivalent by hand, from \texttt{CPP}: \texttt{build/test1 | diff - expected\_output/test1.txt}.}
+Floating point results printed with six digits (\code{test2}) may differ in the last digit on
+other platforms; the \code{CHECK}s inside the tests use tolerances and are the authoritative
+pass/fail criterion.
+
+\subsection{Installing and using the library from another project}
+\label{sec:cmakeuse}
+
+\begin{lstlisting}[style=shell]
+cmake --install CPP/build --prefix /path/to/prefix
+\end{lstlisting}
+installs \code{linking\_number.hh}, the static library and a CMake package. In the client project:
+\begin{lstlisting}[style=shell,language=bash]
+# CMakeLists.txt of the client
+cmake_minimum_required(VERSION 3.21)
+project(client LANGUAGES CXX)
+find_package(LinkingNumber REQUIRED)          # -DCMAKE_PREFIX_PATH=/path/to/prefix
+add_executable(client main.cc)
+target_link_libraries(client PRIVATE LinkingNumber::linking_number)  # C++20, Threads, include dir
+\end{lstlisting}
+Alternatively add \code{CPP} with \code{add\_subdirectory} (it then builds only the library),
+or compile directly:
+\begin{lstlisting}[style=shell]
+c++ -std=c++20 -O2 -ffp-contract=off -fno-fast-math -ICPP/toolbox/src \
+    main.cc CPP/toolbox/src/linking_number.cc -pthread -o client
+\end{lstlisting}
+The two flags \code{-ffp-contract=off -fno-fast-math} apply to \code{linking\_number.cc}; they are set
+automatically when the CMake target is used.
+
+\subsection{MATLAB (MEX) interface}
+\label{sec:matlabbuild}
+
+In MATLAB, with a C++ compiler selected by \code{mex -setup C++}:
+\begin{lstlisting}[style=matlab]
+cd Matlab
+CompileLK          % builds bin/lk.<mexext> and bin/writhe.<mexext>; CompileLK('debug') for -g -O0
+setup              % adds Matlab/lib and Matlab/bin to the path (bin last: the MEX shadow the help stubs)
+addpath tests      % setup does not add the tests folder
+test_mex           % self-checking tests: prints "test_mex: all checks passed"
+run_tests          % test_mex plus five demo scripts (invisible figures)
+\end{lstlisting}
+\code{CompileLK} calls \code{mex -R2018a} on \code{src\_mex/mex\_lk.cc}, \code{src\_mex/mex\_writhe.cc} and
+\code{src/linking\_number.cc} with \code{-std=c++20} (\code{/std:c++20} on Windows); on Linux it links
+\code{libgcc}/\code{libstdc++} statically because MATLAB ships an older \code{libstdc++}.
+
+\textbf{Floating point flags.} As said in Section~\ref{sec:impl}, the certificate presumes no
+contraction of products and sums into fused operations. If you invoke \code{mex} yourself, add
+\code{-ffp-contract=off -fno-fast-math} to \code{CXXFLAGS} (GCC/Clang) or \code{/fp:strict} (MSVC) and
+check the flags used by \code{CompileLK.m}.
+
+On the tested machine (MATLAB R2026b, Xcode Clang++) \code{CompileLK} finishes in about 30\,s and
+\code{test\_mex} and \code{run\_tests} pass. The path may contain another copy of the toolbox: use
+\code{which lk} to check that the one in \code{Matlab/bin} is used.
+
+\subsection{Benchmark against Qu \& James (optional)}
+\label{sec:bench}
+
+The benchmark of the article compares \LK\ with \emph{Fast Linking Numbers for Topology
+Verification of Loopy Structures} (A.~Qu and D.~L.~James, ACM Trans.\ Graph.\ 40(4), 2021) on
+their dataset. It needs the extra dependencies of Table~\ref{tab:deps} and is not required for normal use.
+The table of the article is regenerated from the cached results in \code{bench/timing\_db.csv} with \code{rake timing\_table} (requires Ruby and \code{rake}), run from \code{CPP/}; \code{rake timing} re-runs the measurements.
+
+\paragraph{1. Qu \& James code.}
+Put their repository in \code{CPP/external/fastlinkingnumbers} (the default location used by
+\code{bench/CMakeLists.txt}; override with \code{-DFLN\_DIR=...}) and build \code{verifycurves} in its
+\code{build} subdirectory, where \code{run\_bench.sh} looks for it (override with \code{VC\_BIN}).
+\begin{lstlisting}[style=shell]
+git clone https://github.com/antequ/fastlinkingnumbers CPP/external/fastlinkingnumbers
+# Linux (untested here; GCC provides OpenMP):  sudo apt-get install libgflags-dev libeigen3-dev build-essential cmake
+# macOS:  brew install eigen libomp gflags
+cd CPP/external/fastlinkingnumbers
+cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5   # the flag is needed with CMake >= 4
+cmake --build build --target verifycurves -j
+\end{lstlisting}
+On macOS with Homebrew the OpenMP flags must be given explicitly. The configuration that was
+built and used here is
+\begin{lstlisting}[style=shell]
+O=/opt/homebrew/opt/libomp
+cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$O/include" \
+  -DOpenMP_C_FLAGS="-Xpreprocessor -fopenmp -I$O/include" \
+  -DOpenMP_CXX_LIB_NAMES=omp -DOpenMP_C_LIB_NAMES=omp \
+  -DOpenMP_omp_LIBRARY=$O/lib/libomp.dylib -DCMAKE_EXE_LINKER_FLAGS="-L$O/lib -lomp"
+\end{lstlisting}
+
+\paragraph{2. Our benchmark programs.}
+\begin{lstlisting}[style=shell]
+cd CPP
+cmake -S bench -B bench/build -DCMAKE_BUILD_TYPE=Release
+cmake --build bench/build -j        # lk_bench, fln_discretize
+\end{lstlisting}
+\code{lk\_bench} needs only \LK; \code{fln\_discretize} (built only if the Qu \& James sources are found)
+needs Eigen $\ge3.3$ and OpenMP.
+
+\paragraph{3. Dataset.}
+The dataset of Qu \& James is \emph{not} included in the package. It is downloaded from the
+project page \url{https://graphics.stanford.edu/papers/fastlinkingnumbers/} (link
+``extended input dataset'', a ZIP of about 1\,GB; 1.5\,GB unpacked; description in
+\url{https://graphics.stanford.edu/papers/fastlinkingnumbers/assets/dataset_readme.txt}).
+The archive unpacks to a folder with the \code{*.bcc} curve files (and some \code{*.obj}), a
+\code{reference\_certificates/} folder with one \code{NAME.txt} per curve file, and a
+\code{scripts/} folder. The terms of use are those of the dataset authors.
+
+\paragraph{4. Run.}
+\begin{lstlisting}[style=shell]
+CPP/bench/run_bench.sh DATASET_DIR REFERENCE_DIR
+# e.g. CPP/bench/run_bench.sh ~/dataset ~/dataset/reference_certificates
+\end{lstlisting}
+For each \code{NAME.bcc} in \code{DATASET\_DIR} the script (i) runs \code{verifycurves} with
+\code{--method=barneshut} and \code{--method=directsum}, (ii) runs \code{fln\_discretize}
+(their search and discretization; writes a polyline file and the list of candidate pairs),
+(iii) runs \code{lk\_bench} on the same pairs, and appends a row to \code{bench/results.csv}.
+\code{REFERENCE\_DIR} holds \code{NAME.txt} reference certificates (optional per file). Environment
+variables: \code{TIMEOUT} (seconds, default 1800), \code{THREADS} (for \code{lk\_bench}, default all),
+\code{VC\_BIN}, \code{BUILD\_DIR} (default \code{bench/build}), \code{OUT} (csv file),
+\code{OMP\_NUM\_THREADS} (for their code). Times are in ms; an empty field means failure or
+timeout. Columns:
+\code{name,segments,curves,pairs,t\_vc\_bh,t\_vc\_ds,t\_lk,match\_ref} (\code{segments} after
+discretization), then \code{segments\_in, t\_fln\_pre, t\_lk\_cand, t\_lk\_eval, noncert, match\_vc\_bh,
+match\_vc\_ds}. \code{t\_fln\_pre} is their search plus discretization time, included in
+\code{t\_vc\_*} and not in \code{t\_lk}; \code{t\_lk\_cand} is our own bounding box search, measured in a
+separate run; \code{match\_*} is 1 if equal to the reference, 0 if different, \texttt{NA} without
+reference. The whole dataset takes hours; run a subset by pointing \code{DATASET\_DIR} to a folder
+with symbolic links to some files. A real run on one file, on the tested machine (Apple M4 Max,
+16 threads):
+\begin{lstlisting}[style=out]
+$ CPP/bench/run_bench.sh ds reference_certificates      # ds/ contains chainmail_init.bcc
+name,segments,curves,pairs,t_vc_bh,t_vc_ds,t_lk,match_ref,segments_in,t_fln_pre,t_lk_cand,t_lk_eval,noncert,match_vc_bh,match_vc_ds
+chainmail_init,211680,14112,18781,59.004,47.955,14.497,1,211680,32.727,6.803,14.497,0,1,1
+\end{lstlisting}
+(Timings depend on the machine and on the load.)
+
+\paragraph{Running the programs separately.}
+\begin{lstlisting}[style=shell]
+build=CPP/bench/build
+$build/fln_discretize in.bcc out_pl.bcc pairs.txt      # their search + discretization
+$build/lk_bench out_pl.bcc --pairs pairs.txt --compare reference.txt --threads 8
+\end{lstlisting}
+with, for \code{chainmail\_init.bcc} (8 threads),
+\begin{lstlisting}[style=out]
+compare: 18752 match, 0 differ, 0 missing, 0 extra (nonzero entries; reference has 18752)
+curves=14112 segments=211680 pairs=18781 (from file) nonzero=18752 threads=8 mode=pairs
+load (excluded)     8.58379 ms
+candidate search    0 ms
+LK evaluation       22.637 ms
+total               22.637 ms
+not certified/err   0, max error fraction 1.38998e-13
+LKBENCH curves=14112 segments=211680 ... noncert=0 max_fraction=1.39e-13 match_ref=1 ...
+\end{lstlisting}
+\code{lk\_bench} options are listed in Section~\ref{sec:formats}.
+
+% =====================================================================
+\section{C++ interface}
+\label{sec:cpp}
+
+\begin{lstlisting}
+#include "linking_number.hh"     // namespace LK
+\end{lstlisting}
+\medskip
+In the signatures below \code{T} is \code{float}, \code{double} or \code{long double};
+\code{real\_type = T} and \code{int\_type = int}. All functions throw \code{LK::Error} on failure
+(listed in the \emph{Throws} items). Curve indices are in $[0,n)$, $n$ being the number of curves given to the constructor (\code{tot\_curve}).
+
+\subsection{Types and concepts}
+
+\begin{lstlisting}[style=sig]
+class LK::Error : public std::runtime_error;                    // the only exception thrown
+template <std::floating_point T> using Vec3 = std::array<T,3>;  // {x,y,z}
+template <typename P, typename T> concept PointLike;   // P has members x,y,z convertible to T
+template <typename R, typename T> concept PointRange;  // input_range whose elements are PointLike<T>
+struct LinkingNumber<T>::pnt3 { real_type x, y, z; };   // ready-made point type
+\end{lstlisting}
+Note that \code{Vec3<T>} itself is \emph{not} \code{PointLike} (it has no members \code{x,y,z}); sequences of
+\code{Vec3<T>} are accepted through the dedicated overloads below.
+
+\subsection{Class \texttt{LK::LinkingNumber<T>}}
+
+The object owns the curves and an atomic counter, hence it is \emph{not copyable}. The \code{const}
+methods are thread safe with respect to each other, not with respect to methods that modify
+the curves. Template parameter: \code{T}, a radix 2 floating point type with at least 24
+significant digits.
+
+\subsubsection*{Construction and settings}
+
+\begin{lstlisting}[style=sig]
+explicit LinkingNumber( unsigned tot_curve );
+void     setup( unsigned tot_curve );
+unsigned num_threads() const noexcept;
+void     set_num_threads( unsigned n ) noexcept;
+unsigned lk_computed() const noexcept;
+\end{lstlisting}
+\begin{itemize}
+\item The constructor creates \code{tot\_curve} empty curves and sets the number of threads to
+  \code{std::thread::hardware\_concurrency()} (at least 1). \code{setup} discards all curves,
+  resizes to \code{tot\_curve} and resets the number of threads to that default.
+\item \code{set\_num\_threads(n)}: \code{n} workers for \code{eval\_mt}, \code{writhe\_mt}, \code{evals};
+  \code{n = 0} means the hardware concurrency. \code{num\_threads()} returns the current value.
+\item \code{lk\_computed()}: number of linking numbers computed so far.
+\end{itemize}
+
+\subsubsection*{Loading curves}
+
+\begin{lstlisting}[style=sig]
+void reset( unsigned ncurve, unsigned reserve_pnts = 0 );
+void init_curve( unsigned ncurve, T x, T y, T z );
+void add_point ( unsigned ncurve, T x, T y, T z, int weight = 1 );
+void close_curve( unsigned ncurve, int weight = 1 );
+void add_segment( unsigned ncurve, T x1, T y1, T z1, T x2, T y2, T z2, int weight );
+template <typename R> requires PointRange<R,T>
+  void add_curve( unsigned i_curve, R && pnts );
+void add_curve( unsigned i_curve, std::span<Vec3<T> const> pnts );
+void add_curve( unsigned i_curve, T const a[][3], unsigned a_size );
+\end{lstlisting}
+\begin{itemize}
+\item \code{reset}: empties the curve, optionally reserving \code{reserve\_pnts} points.
+\item \code{init\_curve}: discards the content and starts the curve with the point $(x,y,z)$.
+\item \code{add\_point}: appends a vertex; the segment from the previous vertex to the new one gets the
+  given weight. On an empty curve it just stores the first vertex, so
+  \code{reset} followed by \code{add\_point} is the same as \code{init\_curve}.
+\item \code{close\_curve}: the last vertex is joined to the first one with a segment of weight
+  \code{weight}. \emph{Throws} if the curve is empty. \textbf{Without \code{close\_curve}} the last vertex
+  leaves a segment of weight 0 that is ignored: the polyline is open and the evaluation fails
+  (the residual angle check of \code{BigAngle::checkSigma} throws).
+\item \code{add\_segment}: appends one explicit segment with a weight; use it to store several
+  disjoint closed components in one slot (writhe) or segments with $|w|\neq1$.
+\item \code{add\_curve}: replaces the content of slot \code{i\_curve} by the closed polygon with the
+  given vertices, all weights equal to 1. The vertices are given as any input range of
+  \code{PointLike} objects (\code{std::vector}, \code{std::span}, a range view, \dots), as a contiguous
+  sequence of \code{Vec3<T>} (e.g. a \code{std::vector<LK::Vec3<double>>}), or as a C array
+  \code{a[a\_size][3]}. \textbf{The first vertex must not be repeated at the end.}
+\end{itemize}
+
+\subsubsection*{Linking number}
+
+\begin{lstlisting}[style=sig]
+void evaluate( unsigned i_curve, unsigned j_curve, int & lk, T & fraction ) const;
+int  eval    ( unsigned i_curve, unsigned j_curve ) const;
+int  eval_mt ( unsigned i_curve, unsigned j_curve ) const;
+template <class A, class B> requires (PointRange<A,T> && PointRange<B,T>)
+  int eval( A && a, B && b );
+int  eval( std::span<Vec3<T> const> a, std::span<Vec3<T> const> b );
+int  eval( T const a[][3], unsigned size_a, T const b[][3], unsigned size_b );
+void evals( std::span<unsigned const> i_curve, std::span<unsigned const> j_curve,
+            std::span<int> mat ) const;
+void evals( unsigned const i_curve[], unsigned ni, unsigned const j_curve[], unsigned nj,
+            int mat[] ) const;
+template <class MAT> requires requires(MAT& m,unsigned i,unsigned j){ m(i,j)=0; }
+  void evals( unsigned const i_curve[], unsigned ni, unsigned const j_curve[], unsigned nj,
+              MAT & mat ) const;
+\end{lstlisting}
+All of them compute the linking number of two \emph{distinct} stored closed curves with
+disjoint supports; an empty curve gives 0.
+\begin{itemize}
+\item \code{evaluate} (single thread): returns the integer \code{lk} and \code{fraction}, the error bound
+  divided by $2\pi$. The value is certified if \code{fraction < 0.5}. \code{evaluate} does not itself
+  compare \code{fraction} with $1/2$, but the accumulation of the bound aborts with an exception as soon as
+  the bound reaches $\pi/2$ radians, i.e.\ \code{fraction} $\approx 1/4$ ($I\ge I_{\max}$ of the article), so
+  a successful call has \code{fraction} $<1/4$. It also throws if the residual angle check fails
+  (e.g.\ open polylines) and if the answer does not fit in \code{int}.
+\item \code{eval}: calls \code{evaluate} and throws if \code{fraction} $\ge 0.5$. Returns a certified
+  linking number.
+\item \code{eval\_mt}: same, the segments of the first curve are distributed over
+  \code{num\_threads()} threads and the partial sums are merged; the first exception of the workers is
+  rethrown. Best for a single pair of long curves.
+\item \code{eval(a,b)} overloads: store \code{a} and \code{b} in slots 0 and 1 (the object is enlarged to
+  2 curves if smaller, the previous content of slots 0 and 1 is lost) and return \code{eval(0,1)}.
+\item \code{evals}: matrix of linking numbers in column major order,
+  \code{mat[i+j*ni] = eval(i\_curve[i], j\_curve[j])}, the \code{ni*nj} entries being distributed over the threads.
+  The matrix-like overload stores into \code{mat(i,j)}. Nothing is done when \code{ni} or \code{nj} is 0.
+  An entry with \code{i\_curve[i] == j\_curve[j]} is an error, detected before any computation.
+  Use it for many pairs of short curves.
+\end{itemize}
+\emph{Throws} (all of the above): index out of range, \code{i\_curve == j\_curve} (a curve cannot be
+linked with itself; use \code{writhe}), curves too close or intersecting (message
+\texttt{Angle::build, ambiguous angle (probable intersection)} followed by the offending
+coordinates; \texttt{Angle::build, segments share an endpoint}), bound reaching $\pi/2$
+(\texttt{BigAngle, Out of tolerance!}), residual check failure (\texttt{BigAngle::checkSigma()}),
+non finite input, and, for \code{evals}, an output buffer that is too small.
+
+\subsubsection*{Writhe}
+
+\begin{lstlisting}[style=sig]
+T writhe   ( unsigned i_curve, T & err ) const;
+T writhe_mt( unsigned i_curve, T & err ) const;
+\end{lstlisting}
+The writhe of curve \code{i\_curve}: the Gauss double integral of the curve with itself divided by
+$4\pi$, summed over unordered pairs of nonincident segments. Returns the writhe and stores in \code{err} a bound
+of its \emph{absolute} error; this bound already includes the final conversion to a scalar, which
+assumes that \code{std::atan2} has absolute error at most $8u$ radians and \code{pi} relative error at most
+$u$. Incident segments are those sharing a vertex with identical coordinates; several disjoint closed
+components can be stored in one slot (with \code{add\_segment}), in any order, without separators.
+Empty curves give 0. \code{writhe\_mt} uses \code{num\_threads()} threads. \emph{Throws}: index out of
+range, segments too close, error budget exceeded.
+
+\subsection{Classes \texttt{Angle<T>}, \texttt{BigAngle<T>} and \texttt{Constants<T>}}
+
+These are the internals, exposed for testing and for expert use.
+
+\begin{lstlisting}[style=sig]
+void Angle<T>::build( std::span<T const,3> P1, std::span<T const,3> P2,
+                      std::span<T const,3> Q1, std::span<T const,3> Q2 );
+BigAngle<T>& BigAngle<T>::operator += / -= ( Angle<T> const & | BigAngle<T> const & );
+void BigAngle<T>::init() noexcept;            // angle 0, error 0
+std::int64_t BigAngle<T>::getSigma() const noexcept;  // full turns (= linking number)
+T BigAngle<T>::getError() const noexcept;    // absolute error bound (radians), rounded up
+T BigAngle<T>::getAngle() const;             // atan2(Y,X) + 2 pi SIGMA
+T BigAngle<T>::getFraction() const;          // getAngle()/(2 pi)
+void BigAngle<T>::checkSigma() const;        // throws if the fractional part is not ~0
+\end{lstlisting}
+\code{Angle::build} computes the angle of segment \code{Q1-Q2} seen from \code{P1-P2} together with its
+error bound (procedure \texttt{buildAngle}); it throws when the configuration cannot be certified
+(coordinates not finite, shared endpoints, segments too close, ambiguous angle). \code{BigAngle}
+accumulates angles; every \code{+=}/\code{-=} throws when the integer part of the bound reaches
+$I_{\max}$ or the turn count overflows. \code{LK::Constants<T>} exposes
+\code{u\_round} ($u=\varepsilon_{\mathrm{mach}}/2$), \code{c\_sum}, \code{tau\_x}, \code{tau\_y}, \code{delta\_p},
+\code{I\_max} (all \code{static constexpr}); their meaning is in the article, Appendix~A. The
+helpers of \code{LK::detail}, as well as \code{norm3}, \code{dot3}, \code{dist3} and \code{cross} for
+\code{Vec3<T>}, are also in the header.
+
+% =====================================================================
+\section{MATLAB interface}
+\label{sec:matlab}
+
+Two MEX functions, available after \code{setup} (Section~\ref{sec:matlabbuild}); \code{help lk} and
+\code{help writhe} show the text below.
+
+\subsection{\texttt{lk}: linking numbers}
+
+\begin{lstlisting}[style=matlab]
+L         = lk( P1, P2, ..., Pn )
+[L, ERR]  = lk( P1, P2, ..., Pn )
+[___]     = lk( ___, 'DropClosing', tf )
+\end{lstlisting}
+\paragraph{Input.} Each \code{Pk} is a real, full, \code{double} matrix with the vertices of the $k$-th closed
+polygon, of size $3\times N$ (one point per column) or $N\times 3$ (one point per row), with
+$N\ge3$ and finite entries. A $3\times3$ matrix is read as $3\times N$ (points are the
+columns). The last vertex is joined to the first: a closed curve must \emph{not} repeat its first
+point. At least two curves are required.\\
+\textbf{Option} \code{'DropClosing'} (logical scalar, default \code{true}; the name is case
+insensitive): if the last point is bitwise equal to the first it is removed. With \code{false} the zero-length
+closing segment is kept.
+
+\paragraph{Output.} \code{L} is an $n\times n$ \code{int64} matrix, \code{L(i,j)} the linking number of curves $i$
+and $j$ (symmetric, \code{L(i,i)=0}). \code{ERR} is an $n\times n$ \code{double} matrix: \code{ERR(i,j)} is the
+error bound divided by $2\pi$ (the \code{fraction} of \code{evaluate}); \code{L(i,j)} is certified if
+\code{ERR(i,j) < 0.5} (on return it is in fact always below $1/4$, see \code{evaluate} in
+Section~\ref{sec:cpp}). Every pair $i<j$ is evaluated, with $O(N_iN_j)$ work; the MEX function is single
+threaded.
+
+\paragraph{Errors.} Identifiers \texttt{LinkingNumber:lk:}\emph{kind}, with kind
+\texttt{badInput} (wrong class, sparse, complex, not 2-D, not $3\times n$/$n\times3$, NaN/Inf, fewer than 3 points),
+\texttt{badOption}, \texttt{nargin} (fewer than two curves), \texttt{nargout} ($>2$),
+\texttt{computation} (an \code{LK::Error}: curves intersect or are too close to be certified, shared endpoint,
+bound exceeded), \texttt{outOfMemory}, \texttt{internal}.
+
+\subsection{\texttt{writhe}: writhe}
+
+\begin{lstlisting}[style=matlab]
+W         = writhe( P1, P2, ..., Pn )
+[W, ERR]  = writhe( P1, P2, ..., Pn )
+[___]     = writhe( ___, 'DropClosing', tf )
+\end{lstlisting}
+Same input rules as \code{lk}, but at least one curve. \code{W} and \code{ERR} are $n\times1$ \code{double}
+vectors: the writhe of each curve (curves are treated independently) and a bound of its
+\emph{absolute} error. Error identifiers \texttt{LinkingNumber:writhe:}\emph{kind}.
+
+\subsection{Other files}
+\code{Matlab/lib/lk.m} and \code{writhe.m} contain only the help text (they raise \texttt{notCompiled} if the
+MEX files are not on the path); \code{Matlab/tests} contains \code{test\_mex}, \code{run\_tests} and demo
+scripts (\code{test0}--\code{test4}, \code{test\_paper1}--\code{4}) that plot their curves.
+
+% =====================================================================
+\section{File formats}
+\label{sec:formats}
+
+\paragraph{In memory.} The C++ and MATLAB interfaces take curves from memory; the library does
+not read files. Coordinates are those of the stored floating point numbers (a value read as
+\code{float} and converted to \code{double} is exact, and the certificate refers to that value).
+
+\paragraph{BCC / PL files (benchmark).}
+\code{lk\_bench} reads Cem Yuksel's \emph{Binary Curve Collection} format, in the polyline (``PL'') variant
+used by Qu \& James, little endian:
+\begin{center}\small
+\begin{tabular}{@{}llp{8.5cm}@{}}
+\toprule
+Offset & Size & Content\\
+\midrule
+0 & 3 & \texttt{BCC}\\
+3 & 1 & byte count, must be \texttt{0x44} (\code{int32} counts, \code{float32} coordinates)\\
+4 & 2 & curve type, must be \texttt{PL} (the other types of Qu \& James are rejected: use
+  \code{fln\_discretize} to obtain a PL file)\\
+6 & 1 & dimensions, must be 3\\
+7 & 1 & up dimension (ignored)\\
+8 & 8 & \code{uint64} number of curves\\
+16 & 8 & \code{uint64} total number of control points\\
+24 & 40 & file information (ignored)\\
+64 & & for each curve: \code{int32} $n$ (negative $=$ closed/looped, $|n|$ vertices; a positive count is
+  rejected), then $3|n|$ \code{float32} $(x,y,z)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each curve is a closed polygon; its first vertex is not repeated.
+
+\paragraph{Pairs file} (\code{--pairs}, written by \code{fln\_discretize}): text, one pair \texttt{i,j} per line,
+0-based curve indices.
+
+\paragraph{Certificate} (\code{--out}, \code{--compare}, reference files): text; the first line is the number
+of curves, then one line \texttt{i,j,lk} for each pair with nonzero linking number (0-based, $i<j$, sorted).
+Pairs not listed have linking number 0. Example (from \code{chainmail\_init}): \texttt{14112} followed by
+\texttt{0,4736,-1}, \texttt{0,4737,-1}, \dots
+
+\paragraph{\texttt{lk\_bench}.}
+\texttt{lk\_bench in\_pl.bcc [--pairs f] [--out f] [--compare ref] [--threads N] [--mode auto|pairs|mt]
+[--quiet] [--search-only]}. Without \code{--pairs} the candidate pairs are those with intersecting
+axis aligned bounding boxes. \code{--mode pairs} evaluates pairs in parallel (one thread per pair),
+\code{mt} uses \code{eval\_mt} on one pair at a time, \code{auto} chooses \code{mt} if there are fewer pairs than
+threads. The last line of the standard output is machine readable (\texttt{LKBENCH key=value \dots}).
+Exit status: 0 ok, 1 error, 2 usage, 3 mismatch with the reference, 4 some pair not certified.
+\code{fln\_discretize in.bcc out\_pl.bcc pairs.txt} converts any BCC curve type to PL and writes the
+candidate pairs.
+
+% =====================================================================
+\section{Examples}
+\label{sec:examples}
+
+The files are in \code{userManual/examples}. All the outputs below were obtained by building and running the
+programs (and the MATLAB commands) on the tested machine; the number of threads in the second line is
+that of the machine.
+
+\subsection{C++: a Hopf link and the writhe of a trefoil}
+
+Build against the library built in Section~\ref{sec:install}:
+\begin{lstlisting}[style=shell]
+c++ -std=c++20 -O2 -ffp-contract=off -ICPP/toolbox/src userManual/examples/example_hopf.cc \
+    CPP/build/liblinking_number.a -pthread -o example_hopf && ./example_hopf
+\end{lstlisting}
+\lstinputlisting[style=cpp]{examples/example_hopf.cc}
+Output:
+\begin{lstlisting}[style=out]
+lk = -1, fraction = 5.8506e-12 (certified)
+eval    = -1
+eval_mt = -1 (16 threads)
+writhe = -3.35415 +- 2.30616e-11
+\end{lstlisting}
+The sign of the linking number depends on the orientation of the two circles; with the orientations
+above it is $-1$.
+
+\subsection{C++: matrix of linking numbers and error handling}
+\lstinputlisting[style=cpp]{examples/example_errors.cc}
+Output:
+\begin{lstlisting}[style=out]
+lk(A,B) = -1, lk(A,C) = 0
+error: LinkingNumber::evaluate( 0, 0 )
+a curve cannot be linked with itself; use writhe
+error: Angle::build, ambiguous angle (probable intersection)
+\end{lstlisting}
+
+\subsection{MATLAB}
+\begin{lstlisting}[style=matlab]
+t = linspace(0,2*pi,101); t(end) = [];       % 100 vertices, first one not repeated
+P = [cos(t); sin(t); 0*t];                   % circle in the xy plane (3 x N)
+Q = [1+cos(t); 0*t; sin(t)];                 % circle in the xz plane
+[L,err] = lk(P,Q)
+K = [sin(t)+2*sin(2*t); cos(t)-2*cos(2*t); -sin(3*t)];   % trefoil
+[W,werr] = writhe(K)
+\end{lstlisting}
+Output (MATLAB R2026b, \code{format short}; blank lines removed):
+\begin{lstlisting}[style=out]
+L =
+  2x2 int64 matrix
+    0   -1
+   -1    0
+err =
+   1.0e-11 *
+         0    0.5851
+    0.5851         0
+W =
+   -3.3542
+werr =
+   5.7028e-12
+\end{lstlisting}
+Three curves at once (\code{R = lk(P,Q,P+[5;0;0])} gives \code{[0 -1 0; -1 0 0; 0 0 0]}), and the
+error produced when the curves share vertices (\code{lk(P,P)}):
+\begin{lstlisting}[style=out]
+LinkingNumber:lk:computation
+Angle::build, segments share an endpoint
+\end{lstlisting}
+(the identifier and the message are \code{ME.identifier} and \code{ME.message} of the caught exception).
+
+% =====================================================================
+\section{Advice on problem dependent parameters}
+\label{sec:advice}
+
+The algorithm has no tolerance to tune: the constants of the error analysis are fixed
+(\code{LK::Constants}). What the user controls is the data and the following choices.
+
+\paragraph{Precision (\code{T}).} Use \code{double} by default. The error bound is proportional to the
+number of segment pairs $N\cdot M$ times $u$, so the \emph{certifiable size} grows with the precision.
+On the Hopf link of Section~\ref{sec:examples} with $N$ segments per curve, on the tested machine:
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$N$ & \code{float}: \code{fraction} & \code{double}: \code{fraction}\\
+\midrule
+100 & $3.1\cdot10^{-3}$ & $5.9\cdot10^{-12}$\\
+1000 & throws (\texttt{BigAngle, Out of tolerance!}) & $5.8\cdot10^{-10}$\\
+4000 & throws & $9.3\cdot10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+so \code{fraction} grows like $N^2$ and, for \code{double}, one can certify very large curves
+(\code{test1} certifies the linking number of two curves of $10^4$ segments each, i.e.\ $10^8$
+segment pairs). \code{float} is only suitable for small polygons. On platforms where
+\code{long double} is wider than \code{double} (x87 extended) it gives a smaller $u$; on the tested
+machine it is identical to \code{double}, and the extended precision case was not tested.
+
+\paragraph{When the certificate is not obtained.} Handle \code{LK::Error} (C++) or the identifier
+\texttt{LinkingNumber:lk:computation} (MATLAB). Typical causes and remedies:
+\begin{itemize}
+\item \emph{Intersecting curves, or two segments that nearly touch}
+  (``ambiguous angle (probable intersection)''). The linking number is undefined for intersecting curves;
+  if the curves are only very close (relative to the coordinates, at a distance of the order of $u$
+  times their size), the bound of the article cannot certify the result. Perturb the geometry
+  consistently (e.g.\ separate the curves), or refine the model so that the closest approach is larger.
+\item \emph{Shared endpoint} (``segments share an endpoint''): vertices of different curves coincide
+  exactly; disjoint supports are a hypothesis of \code{eval}.
+\item \emph{Bound exceeded} (``Out of tolerance!''): too many pairs for the chosen precision; switch to a wider
+  type, split the curves into fewer segments if the geometry allows (a coarser polygon is a different
+  curve), or reduce the number of pairs by discarding pairs that cannot be linked (below).
+\item \emph{Residual check} (\code{BigAngle::checkSigma()}): the curve is not closed (missing
+  \code{close\_curve}, a repeated first point left in the data, or different curve content) or the supports
+  intersect. In MATLAB, \code{'DropClosing',true} removes an exactly repeated closing vertex.
+\end{itemize}
+In all these cases no integer is returned. \code{eval}, \code{eval\_mt} and \code{evals} only return
+certified values, because they throw when the bound is exceeded. With \code{evaluate} and MATLAB \code{lk}
+the caller receives the bound (\code{fraction}, \code{ERR}); the certification test is
+\code{fraction < 0.5}, and it always holds on return since the accumulation aborts earlier (at $1/4$).
+
+\paragraph{Scaling.} Rounding is invariant under scaling by powers of 2, and the algorithm
+normalizes internally, so a plain change of units does not need compensation. Avoid coordinates
+close to the overflow or underflow range of the type, which is outside the hypotheses of the bounds.
+Coordinates that are rounded copies of exact data (e.g.\ read in single precision) define the curve
+whose linking number is certified.
+
+\paragraph{Many curves.} The cost is $O(NM)$ per pair, so do not evaluate all $n(n-1)/2$ pairs if
+only some can be linked. Two curves whose bounding boxes are disjoint have linking number 0
+(they are separated by a plane), so a bounding box sweep, as in \code{lk\_bench}, removes most of the pairs; then
+call \code{evals} (or \code{evaluate} in a loop of your own threads) on the candidates. With the MATLAB
+\code{lk}, all pairs are evaluated: for many curves pass only those that may interact.
+
+\paragraph{Threads.} \code{eval\_mt} and \code{writhe\_mt} parallelize a single, large evaluation;
+\code{evals} parallelizes over pairs; for many pairs of short curves a loop of single threaded
+\code{eval} on your own threads (or \code{evals}) is the most efficient choice, since \code{eval\_mt}
+pays a thread start for each call. Keep \code{num\_threads()} at most the number of physical cores
+(\code{set\_num\_threads}). Results do not depend on the number of threads (the bound may change in the
+last digits because the partial sums are merged in a different order), as checked by \code{test1}
+and \code{test3}.
+
+\paragraph{Weights.} Use \code{add\_segment} and \code{add\_point} weights for curves that wind many times
+(e.g.\ weight $w$ instead of storing a segment $|w|$ times): the weights are applied by binary doubling
+and addition. A weight 0 removes a segment. The \code{int} range limits the linking number; outside it an
+error is thrown.
+
+\paragraph{Writhe.} The value \code{err} is an absolute bound that includes the assumptions on \code{atan2}
+and $\pi$ stated in Section~\ref{sec:cpp}; it is not a certificate of an integer. Segments that
+share a vertex are identified by exact equality of the stored coordinates of the end points. Consecutive
+segments of a polygon built with \code{add\_point}/\code{add\_curve} satisfy this automatically; when the
+edges are assembled with \code{add\_segment}, repeat the shared vertex bitwise.
+
+% =====================================================================
+\section{Reference and citation}
+
+The algorithm, the proofs of the bounds and the constants are in the accompanying article:
+E.~Bertolazzi, R.~Ghiloni, R.~Specogna, \emph{Efficient computation of the linking number with
+certification} (arXiv:1912.13121). The source repository is
+\url{https://github.com/ebertolazzi/LinkingNumber}.
+
+\end{document}

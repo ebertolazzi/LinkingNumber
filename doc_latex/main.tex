@@ -181,7 +181,7 @@
   before skip=10pt,after skip=4pt}}
 
 % ================================================================ front matter
-\title{Efficient computation of Linking number with certification}
+\title{Algorithm XXXX: Efficient Computation of the Linking Number with Certification}
 
 \author{Enrico Bertolazzi}
 \email{enrico.bertolazzi@unitn.it}
@@ -1528,7 +1528,7 @@ doubling is exact. Consequently the reconstruction error is at most
 \end{proof}
 
 \begin{remark}\label{rem:hypot}
-   The C++ implementation evaluates the three-dimensional norms by
+   The C++20 implementation~\cite{LinkingNumberRepo} evaluates the three-dimensional norms by
    $\FLOAT{\sqrt{a^2+b^2+c^2}}$ and the planar radii by
    $\FLOAT{\sqrt{x_1^2+y_1^2}}$, with exact power-of-two rescaling
    when necessary. The error model excludes harmful underflow and overflow.
@@ -1820,6 +1820,12 @@ right of the dashed line at~1 are the models on which LK is faster.}
 \Description{Horizontal bar chart on a logarithmic axis of the ratio between the direct summation time and the proposed method time for each model where both runs finished, with a dashed reference line at one.}
 \label{fig:bench-ratio}
 \end{figure}
+
+The algorithm is implemented as a C++20 library~\cite{LinkingNumberRepo}
+with a MATLAB interface. The library, the test programs and the drivers
+that reproduce \cref{tab:benchmark,fig:bench-times,fig:bench-ratio} are
+distributed with this article. Future updated versions of the software will
+be made available via~\cite{LinkingNumberRepo}.
 
 
 % ================================================================ appendix
