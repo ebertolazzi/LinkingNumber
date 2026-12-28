@@ -31,3 +31,8 @@ doc_generate/doxygen
 doc_generate/doxygen2
 doc_generate/*_warnings.log
 doc_latex/*.xdv
+
+# third-party reference code and dataset
+external/
+bench/results*.csv
+bench/results*.log

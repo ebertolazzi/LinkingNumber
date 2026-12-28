@@ -11,6 +11,8 @@
 #   rake doc_install build it and copy it into docs/ (GitHub Pages)
 #   rake doc_clean  remove the generated documentation in doc_generate/
 #   rake paper      build doc_latex/main.pdf with latexmk -lualatex
+#   rake timing     timing benchmark vs Qu & James (cached in bench/timing_db.csv)
+#   rake timing_NAME re-run one test; rake timing_list, rake timing_table
 #   rake clean      remove build/
 #
 # Environment: BUILD_TYPE (default Release), CMAKE_ARGS (extra configure args),
@@ -154,6 +156,125 @@ task :paper do
   figdir = File.join(PAPER_DIR, 'figures')
   run('make', '-C', figdir) if File.exist?(File.join(figdir, 'Makefile'))
   Dir.chdir(PAPER_DIR) { run('latexmk', '-lualatex', '-interaction=nonstopmode', '-halt-on-error', 'main.tex') }
+end
+
+# ----------------------------------------------------------------------------
+# Timing benchmark against Qu & James 2021 (bench/, see bench/run_bench.sh).
+# Results are kept in a database (bench/timing_db.csv, one row per test) so
+# that a test is not re-run unless asked:
+#   rake timing             run the tests of the dataset missing from the database
+#   rake timing FORCE=1     re-run all of them
+#   rake timing_NAME        (re-)run only NAME (e.g. rake timing_glove)
+#   rake timing_list        show the database
+#   rake timing_table       write the LaTeX table bench/timing_table.tex
+# Environment: LK_DATASET (dir with *.bcc, default external/dataset/dataset),
+# LK_REFS (reference certificates, default LK_DATASET/reference_certificates),
+# TIMEOUT (s per run, default 60; a timeout is stored empty and printed as inf).
+# ----------------------------------------------------------------------------
+require 'csv'
+require 'tmpdir'
+
+BENCH_DIR   = File.join(ROOT, 'bench')
+BENCH_BUILD = File.join(BENCH_DIR, 'build')
+TIMING_DB   = File.join(BENCH_DIR, 'timing_db.csv')
+TIMING_TEX  = File.join(BENCH_DIR, 'timing_table.tex')
+LK_DATASET  = File.expand_path(ENV.fetch('LK_DATASET', File.join(ROOT, 'external', 'dataset', 'dataset')))
+LK_REFS     = File.expand_path(ENV.fetch('LK_REFS', File.join(LK_DATASET, 'reference_certificates')))
+LK_TIMEOUT  = ENV.fetch('TIMEOUT', '60')
+
+def timing_names
+  Dir.glob(File.join(LK_DATASET, '*.bcc')).map { |f| File.basename(f, '.bcc') }.sort
+end
+
+def timing_db_load
+  return [[], {}] unless File.exist?(TIMING_DB)
+
+  tab = CSV.read(TIMING_DB, headers: true)
+  [tab.headers, tab.each_with_object({}) { |r, h| h[r['name']] = r.to_h }]
+end
+
+def timing_db_save(headers, rows)
+  CSV.open(TIMING_DB, 'w') do |csv|
+    csv << headers
+    rows.keys.sort.each { |k| csv << headers.map { |c| rows[k][c] } }
+  end
+end
+
+def timing_run(name)
+  bcc = File.join(LK_DATASET, "#{name}.bcc")
+  abort "no such test: #{bcc}" unless File.exist?(bcc)
+  Dir.mktmpdir('lktiming') do |tmp|
+    data = File.join(tmp, 'data')
+    FileUtils.mkdir_p(data)
+    File.symlink(bcc, File.join(data, "#{name}.bcc"))
+    out = File.join(tmp, 'row.csv')
+    env = { 'TIMEOUT' => LK_TIMEOUT, 'OUT' => out, 'BUILD_DIR' => BENCH_BUILD }
+    puts "== timing #{name} (timeout #{LK_TIMEOUT} s)"
+    system(env, 'bash', File.join(BENCH_DIR, 'run_bench.sh'), data, LK_REFS) ||
+      abort("run_bench.sh failed on #{name}")
+    tab = CSV.read(out, headers: true)
+    row = tab.first or abort("no result for #{name}")
+    row = row.to_h.merge('timeout_s' => LK_TIMEOUT, 'cpu' => `sysctl -n machdep.cpu.brand_string 2>/dev/null`.strip,
+                         'date' => Time.now.strftime('%Y-%m-%d %H:%M'))
+    headers, rows = timing_db_load
+    headers = (headers + row.keys).uniq
+    rows[name] = row
+    timing_db_save(headers, rows)
+    puts "   t_vc_bh=#{row['t_vc_bh']} t_vc_ds=#{row['t_vc_ds']} t_lk=#{row['t_lk']} match_ref=#{row['match_ref']}"
+  end
+end
+
+desc 'Build the benchmark tools in bench/build'
+task :bench_build do
+  run('cmake', '-S', BENCH_DIR, '-B', BENCH_BUILD, '-DCMAKE_BUILD_TYPE=Release')
+  run('cmake', '--build', BENCH_BUILD, '--parallel', JOBS)
+end
+
+desc 'Timing benchmark: run the dataset tests not yet in bench/timing_db.csv (FORCE=1: all)'
+task timing: :bench_build do
+  names = timing_names
+  abort "no *.bcc in #{LK_DATASET} (set LK_DATASET)" if names.empty?
+  _, rows = timing_db_load
+  todo = ENV['FORCE'] ? names : names.reject { |n| rows.key?(n) }
+  puts "#{names.size - todo.size} test(s) already in #{TIMING_DB}, #{todo.size} to run"
+  todo.each { |n| timing_run(n) }
+end
+
+timing_names.each do |n|
+  desc "Timing benchmark: (re-)run only #{n}"
+  task "timing_#{n}": :bench_build do
+    timing_run(n)
+  end
+end
+
+def fmt_ms(v)
+  v.nil? || v.empty? ? '$\infty$' : format('%.3g', v.to_f / 1000.0)
+end
+
+desc 'Show the timing database'
+task :timing_list do
+  _, rows = timing_db_load
+  puts format('%-40s %10s %10s %10s %6s', 'name', 'BH [s]', 'DS [s]', 'LK [s]', 'ref')
+  rows.keys.sort.each do |k|
+    r = rows[k]
+    puts format('%-40s %10s %10s %10s %6s', k, *%w[t_vc_bh t_vc_ds t_lk].map { |c| fmt_ms(r[c]).sub('$\infty$', 'inf') }, r['match_ref'])
+  end
+end
+
+desc 'Write the LaTeX timing table bench/timing_table.tex from the database'
+task :timing_table do
+  _, rows = timing_db_load
+  abort 'empty timing database: run rake timing' if rows.empty?
+  File.open(TIMING_TEX, 'w') do |f|
+    rows.keys.sort.each do |k|
+      r = rows[k]
+      cells = [k.gsub('_', '\_'), r['segments'].to_s, r['curves'].to_s, r['pairs'].to_s,
+               fmt_ms(r['t_vc_bh']), fmt_ms(r['t_vc_ds']), fmt_ms(r['t_lk']),
+               r['match_ref'] == '1' ? 'yes' : (r['match_ref'] == '0' ? 'no' : '--')]
+      f.puts "#{cells.join(' & ')} \\\\"
+    end
+  end
+  puts "table rows written to #{TIMING_TEX}"
 end
 
 desc 'Remove the build/ directory'

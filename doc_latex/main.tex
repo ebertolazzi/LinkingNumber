@@ -24,6 +24,11 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{tikz}% needed by tcolorbox and algpseudocodex (figures are standalone PDFs)
+\usetikzlibrary{patterns}
+\usepackage{pgfplots}% timing plots of the numerical tests
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage{placeins}% \FloatBarrier: keep floats inside their own section
 \usepackage[most]{tcolorbox}
 \usepackage{algpseudocodex}
 \usepackage{algorithm}
@@ -868,8 +873,8 @@ it must be $\ARCTAN(Y,X)=0$. This implies $Y=0$, $X>0$ and $\sigma=L$.
 \end{algorithm}
 
 \begin{algorithm}[!tb]
-\caption{Detailed procedure for the computation of the linking number
-         in exact arithmetic. Procedure \proc{buildAngle}
+\caption{Detailed procedure in \textbf{exact arithmetic}. 
+         Procedure \proc{buildAngle}
          computes the angle between two segments
          as a triple $[x,y,\sigma]$ and the sign of $(x,y)$.}
 \label{tab:buildAngle}
@@ -889,8 +894,8 @@ it must be $\ARCTAN(Y,X)=0$. This implies $Y=0$, $X>0$ and $\sigma=L$.
          $\bm{t}_2 \assign \bm{\alpha} \CROSS \bm{\gamma}$;\quad
          $t_3      \assign 1 + \bm{\alpha} \DOT \bm{\gamma}$
   \State $x_1 \assign t_3 + \bm{\beta} \DOT \bm{t}_1$;\quad
-         $y_1 \assign \bm{\beta} \DOT \bm{t}_2$
-  \State $x_2 \assign t_3 + \bm{\omega} \DOT \bm{t}_1$;\quad
+         $y_1 \assign \bm{\beta} \DOT \bm{t}_2$;\quad
+         $x_2 \assign t_3 + \bm{\omega} \DOT \bm{t}_1$;\quad
          $y_2 \assign \bm{\omega} \DOT \bm{t}_2$
   \State $x \assign x_1 x_2 + y_1 y_2$;\quad
          $y \assign x_1 y_2 - y_1 x_2$
@@ -912,8 +917,7 @@ it must be $\ARCTAN(Y,X)=0$. This implies $Y=0$, $X>0$ and $\sigma=L$.
 
 
 \begin{algorithm}[!tb]
-\caption{Detailed procedure for the computation of the linking number
-         in exact arithmetic.
+\caption{Detailed procedure in \textbf{exact arithmetic}.
          Procedure \proc{link} computes the linking number
          by accumulating angles stored as a triple $[X,Y,\ell]$.}
 \label{tab:link}
@@ -990,6 +994,7 @@ is how many segments can be used for the computation of the linking number
 before the accumulated error invalidates the result.
 
 % ================================================================ 4
+\FloatBarrier
 \section{Floating-point addition and subtraction of angle triples}
 
 Here the computation of the linking number in the presence of rounding errors is considered.
@@ -1348,11 +1353,11 @@ An exact zero may be retained when enclosing a nonnegative quantity known to van
   \State $s_1 \assign s(x_1,-y_1)$;\quad $s_2 \assign s(x_2,y_2)$
          \Comment{$y_i=0$ implies $x_i>0$}
   \If{$s_1 s_2 > 0$ \AND $s_1 s < 0$}
+    \Comment{$\sigma = \mathcal{C}(s_1,s_2,s)$, \cref{def:3}}
     \State $\sigma \assign s_1$
   \Else
     \State $\sigma \assign 0$
   \EndIf
-  \Comment{$\sigma = \mathcal{C}(s_1,s_2,s)$, \cref{def:3}}
   \State $R \assign \sqrt{x_1^2 + y_1^2}$;\quad
          $R' \assign \sqrt{x_2^2 + y_2^2}$;\quad
          $d \assign b\umach$
@@ -1573,6 +1578,7 @@ C_{ij} \geq \min_{i=1}^N\min_{j=1}^M\norm{\pp_i-\qq_j} = d
 \end{remark}
 
 % ================================================================ 5
+\FloatBarrier
 \section{Linking numbers of integer chains}
 
 Given points $\{\pp_k\}_{k=1}^{K}$, an oriented segment is a pair $e_{ij}=[\pp_i,\pp_j]$
@@ -1629,7 +1635,195 @@ Thus applying one weight takes $O(\log(1+\abs{w}))$ triple operations
 and constant storage, although the propagated error can grow linearly
 with its magnitude.
 
+\section{Numerical tests and comparison}\label{sec:benchmark}
+Qu and James~\cite{Qu:2021} verify the topology of large collections of
+closed curves by computing the linking numbers of all pairs of loops whose
+bounding boxes overlap. Spline curves are first discretized into polylines
+in a way that preserves link homotopy. The linking numbers are then
+evaluated with the Gauss integral, either by direct summation (DS) or by a
+Barnes--Hut approximation (BH), and rounded to the nearest integer. No
+certified error bound is attached to the result.
+
+We ran their reference implementation (\texttt{verifycurves}) and our
+certified algorithm on their public dataset. To compare identical inputs,
+their potential-link search and discretization are run once, and the
+resulting polylines and candidate pairs are passed to our code; our time
+therefore covers the evaluation of the candidate pairs only, whereas
+theirs includes search and discretization (a few tens of milliseconds on
+these models). All runs used the 16 threads of an Apple M4 Max with a
+limit of 60~s per run; $\infty$ marks a run that did not finish in time.
+\Cref{tab:benchmark} reports the results and \cref{fig:bench-times,fig:bench-ratio}
+display them. Whenever our computation
+finished, every linking number was certified and equal to the reference
+certificate distributed with the dataset.
+
+The comparison reflects the different cost of the methods. On models made
+of many short loops (chainmail, rubber bands) our evaluation is the
+fastest, since each pair involves few segments. On a few very long loops
+the cost of all segment pairs dominates: our evaluation is roughly 1.4--2.6
+times slower than their direct summation and far slower than Barnes--Hut,
+whose approximation is not certified.
+
+The timings are indicative and show trends rather than precise speedups.
+Each value is a single wall-clock run on one machine (Apple M4 Max, 16
+threads, 60~s limit), so operating-system scheduling and thermal effects
+are not averaged out. The hardware differs from the 18-core Xeon E5-2697~v4
+used by Qu and James~\cite{Qu:2021}, so their published times cannot be
+compared directly with ours. The times of \texttt{verifycurves} include the
+potential-link search and the discretization, whereas ours cover only the
+evaluation of the same candidate pairs. The input coordinates of the dataset
+are single-precision (BCC float32) values. The discretized polylines
+are passed to our code through the same format, hence rounded to single
+precision, while \texttt{verifycurves} keeps them in double precision;
+on these models this did not change any linking number.
+
+\begin{table*}[t]
+\caption{Times in seconds on the dataset of~\cite{Qu:2021}: $N$ segments
+after discretization, $L$ loops, $P$ candidate pairs. BH and DS:
+\texttt{verifycurves} (Barnes--Hut, direct summation); LK: this paper.
+Ref: our certificate equals the reference one.
+Abbreviations: dh = double helix, tsl = thick square link.}
+\label{tab:benchmark}
+\footnotesize
+\begin{tabular}{lrrrrrrc}
+\toprule
+Model & $N$ & $L$ & $P$ & BH & DS & LK & Ref\\
+\midrule
+\texttt{alien\_sweater\_final} & 143218 & 146 & 2374 & 0.302 & 6.18 & 11.3 & yes \\
+\texttt{alien\_sweater\_init} & 143411 & 146 & 1856 & 0.125 & 4.55 & 7.85 & yes \\
+\texttt{chainmail\_final} & 212552 & 14112 & 61417 & 0.101 & 0.0883 & 0.0462 & yes \\
+\texttt{chainmail\_init} & 211680 & 14112 & 18781 & 0.0619 & 0.0502 & 0.0138 & yes \\
+\texttt{dh\_ribbon\_lambda10\_N200K} & 200000 & 2 & 1 & 0.0418 & 21.6 & 29.7 & yes \\
+\texttt{dh\_ribbon\_lambda10\_N20M} & 20000000 & 2 & 1 & 3.4 & $\infty$ & $\infty$ & -- \\
+\texttt{dh\_ribbon\_lambda1K\_N200K} & 200000 & 2 & 1 & 0.351 & 21.5 & 30.5 & yes \\
+\texttt{dh\_ribbon\_lambda1K\_N20M} & 20000000 & 2 & 1 & 8.46 & $\infty$ & $\infty$ & -- \\
+\texttt{glove} & 65933 & 70 & 1022 & 0.0432 & 1.37 & 3.06 & yes \\
+\texttt{knittubebroken} & 27530 & 39 & 178 & 0.0262 & 0.129 & 0.3 & yes \\
+\texttt{knittubefinal} & 27625 & 39 & 180 & 0.0248 & 0.154 & 0.299 & yes \\
+\texttt{knittubeinit} & 18941 & 39 & 233 & 0.0151 & 0.0713 & 0.185 & yes \\
+\texttt{rubber\_bands\_final} & 51200 & 1024 & 20520 & 0.043 & 0.067 & 0.161 & yes \\
+\texttt{rubber\_bands\_init} & 51200 & 1024 & 0 & 0.00801 & 0.00479 & 0 & yes \\
+\texttt{sheep\_sweater} & 801773 & 549 & 4950 & 0.424 & 55.6 & $\infty$ & -- \\
+\texttt{sweater} & 296942 & 253 & 2984 & 0.19 & 9.35 & 18.5 & yes \\
+\texttt{tsl\_N4M} & 4000000 & 5000 & 6372500 & 31.1 & $\infty$ & $\infty$ & -- \\
+\texttt{tsl\_N500K} & 500000 & 1250 & 405625 & 1.37 & $\infty$ & $\infty$ & -- \\
+\texttt{torus\_lambda0\_N40M} & 40000000 & 4 & 6 & 13.4 & $\infty$ & $\infty$ & -- \\
+\texttt{torus\_lambda1M\_N20M} & 20000000 & 2 & 1 & 5.61 & $\infty$ & $\infty$ & -- \\
+\texttt{woundball\_nu10K\_N2M} & 2000000 & 2 & 1 & 3.38 & $\infty$ & $\infty$ & -- \\
+\texttt{woundball\_nu1K\_N1M} & 1000000 & 2 & 1 & 0.257 & $\infty$ & $\infty$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\pgfplotstableread[row sep=\\]{
+name bh ds lk bhto dsto lkto\\
+{alien\_sweater\_final} 0.302464 6.18175 11.3211 nan nan nan\\
+{alien\_sweater\_init} 0.124507 4.54685 7.8461 nan nan nan\\
+{chainmail\_final} 0.100989 0.088259 0.046165 nan nan nan\\
+{chainmail\_init} 0.06192 0.050228 0.013844 nan nan nan\\
+{dh\_ribbon\_lambda10\_N200K} 0.041761 21.5985 29.6873 nan nan nan\\
+{dh\_ribbon\_lambda10\_N20M} 3.4044 nan nan nan 60 60\\
+{dh\_ribbon\_lambda1K\_N200K} 0.350778 21.5324 30.452 nan nan nan\\
+{dh\_ribbon\_lambda1K\_N20M} 8.46371 nan nan nan 60 60\\
+{glove} 0.043164 1.36785 3.06459 nan nan nan\\
+{knittubebroken} 0.026197 0.128805 0.29951 nan nan nan\\
+{knittubefinal} 0.024799 0.15415 0.298819 nan nan nan\\
+{knittubeinit} 0.015097 0.07127 0.185416 nan nan nan\\
+{rubber\_bands\_final} 0.043 0.066961 0.160699 nan nan nan\\
+{sheep\_sweater} 0.424355 55.6439 nan nan nan 60\\
+{sweater} 0.189624 9.34537 18.4503 nan nan nan\\
+{tsl\_N4M} 31.0823 nan nan nan 60 60\\
+{tsl\_N500K} 1.37417 nan nan nan 60 60\\
+{torus\_lambda0\_N40M} 13.4036 nan nan nan 60 60\\
+{torus\_lambda1M\_N20M} 5.6117 nan nan nan 60 60\\
+{woundball\_nu10K\_N2M} 3.37793 nan nan nan 60 60\\
+{woundball\_nu1K\_N1M} 0.256693 nan nan nan 60 60\\
+}\benchdata
+\pgfplotstableread[row sep=\\]{
+name ratio\\
+{alien\_sweater\_final} 0.546\\
+{alien\_sweater\_init} 0.5795\\
+{chainmail\_final} 1.912\\
+{chainmail\_init} 3.628\\
+{dh\_ribbon\_lambda10\_N200K} 0.7275\\
+{dh\_ribbon\_lambda1K\_N200K} 0.7071\\
+{glove} 0.4463\\
+{knittubebroken} 0.4301\\
+{knittubefinal} 0.5159\\
+{knittubeinit} 0.3844\\
+{rubber\_bands\_final} 0.4167\\
+{sweater} 0.5065\\
+}\benchratio
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=2.6pt, log origin=infty, enlarge x limits={abs=10pt},
+  width=\textwidth, height=9cm,
+  ymode=log, ymin=0.005, ymax=200,
+  ylabel={time (s)},
+  xtick=data, xticklabels from table={\benchdata}{name},
+  x tick label style={rotate=90, anchor=east, font=\ttfamily\tiny},
+  y tick label style={font=\footnotesize}, ylabel style={font=\footnotesize},
+  ytick={0.01,0.1,1,10,100},
+  ymajorgrids, major grid style={black!12},
+  extra y ticks=60, extra y tick labels={},
+  extra y tick style={grid=major, major grid style={dashed, LKcoral, thick}},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, legend columns=-1,
+    /tikz/every even column/.append style={column sep=6pt}},
+  legend cell align=left,
+  clip=false,
+]
+\addplot[fill=LKgold!80, draw=LKgold!60!black, line width=0.2pt] table[x expr=\coordindex, y=bh]{\benchdata};
+\addplot[fill=LKteal!75, draw=LKteal!60!black, line width=0.2pt] table[x expr=\coordindex, y=ds]{\benchdata};
+\addplot[fill=LKnavy!85, draw=LKnavy, line width=0.2pt] table[x expr=\coordindex, y=lk]{\benchdata};
+% BH never reaches the limit on this dataset (column bhto is all nan): no hatched BH series
+\addplot[pattern=north east lines, pattern color=LKteal, draw=LKteal!60!black, line width=0.2pt, forget plot] table[x expr=\coordindex, y=dsto]{\benchdata};
+\addplot[pattern=north east lines, pattern color=LKnavy, draw=LKnavy, line width=0.2pt, forget plot] table[x expr=\coordindex, y=lkto]{\benchdata};
+\legend{BH, DS, LK}
+\end{axis}
+\end{tikzpicture}
+\caption{Run times (seconds, logarithmic scale) of \texttt{verifycurves} with
+Barnes--Hut (BH), \texttt{verifycurves} with direct summation (DS) and this
+paper (LK) on the models of \cref{tab:benchmark}. Hatched bars reaching the
+dashed line mark runs that did not finish within the 60~s limit
+(time $\geq 60$~s). \texttt{rubber\_bands\_init} has no candidate pair and is
+omitted. Times are indicative (see the text).}
+\Description{Grouped bar chart, logarithmic time axis from 0.01 to 100 seconds, one group per model and three bars per group for Barnes--Hut, direct summation and the proposed method. Runs that exceed 60 seconds are drawn as hatched bars reaching a dashed line at 60 seconds.}
+\label{fig:bench-times}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=5pt, log origin=0,
+  width=0.8\textwidth, height=7cm,
+  xmode=log, xmin=0.2, xmax=5,
+  xlabel={speed ratio DS/LK (values above 1: LK faster)},
+  xlabel style={font=\footnotesize}, x tick label style={font=\footnotesize},
+  xtick={0.25,0.5,1,2,4}, xticklabels={0.25,0.5,1,2,4},
+  ytick=data, yticklabels from table={\benchratio}{name},
+  y tick label style={font=\ttfamily\tiny},
+  y dir=reverse, enlarge y limits={abs=8pt},
+  xmajorgrids, major grid style={black!12},
+  extra x ticks=1, extra x tick labels={},
+  extra x tick style={grid=major, major grid style={dashed, LKcoral, thick}},
+]
+\addplot[fill=LKnavy!85, draw=LKnavy] table[y expr=\coordindex, x=ratio]{\benchratio};
+\end{axis}
+\end{tikzpicture}
+\caption{Ratio of the time of \texttt{verifycurves} with direct summation (DS) to
+the time of this paper (LK), on the models where both runs finished. Bars to the
+right of the dashed line at~1 are the models on which LK is faster.}
+\Description{Horizontal bar chart on a logarithmic axis of the ratio between the direct summation time and the proposed method time for each model where both runs finished, with a dashed reference line at one.}
+\label{fig:bench-ratio}
+\end{figure}
+
+
 % ================================================================ appendix
+\FloatBarrier
 \appendix
 \section{Proofs of the error estimates}
 
