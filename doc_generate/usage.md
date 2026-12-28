@@ -63,8 +63,11 @@ target_link_libraries( myapp PRIVATE LinkingNumber::linking_number )
 
 CMake options: `LK_BUILD_TESTS`, `LK_BUILD_MATLAB`, `LK_INSTALL`,
 `LK_WARNINGS_AS_ERRORS`, `LK_SANITIZE="address,undefined"`. The library is
-compiled with `-ffp-contract=off`, so the results and the certified error
-bounds do not depend on the compiler.
+compiled without reassociation or fused multiply-add contraction. Error
+bounds apply to stored binary coordinates with rounding to nearest and
+without harmful overflow or underflow. The writhe estimate includes scalar
+reconstruction assuming nearest π and absolute `atan2` error at most $8u$
+radians, where $u$ is the unit roundoff.
 
 ## First example in C++
 

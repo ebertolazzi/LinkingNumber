@@ -566,8 +566,18 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a2103a327ccd65a72e07c1444373e99ef" id="r_a2103a327ccd65a72e07c1444373e99ef"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
+<tr class="memitem:a2103a327ccd65a72e07c1444373e99ef template"><td class="memItemLeft">T&#160;</td><td class="memItemRight"><a class="el" href="#a2103a327ccd65a72e07c1444373e99ef">LK::detail::up</a> (T x) noexcept</td></tr>
+<tr class="memitem:ad3b5ddf953e01ed1915e7230121d0702" id="r_ad3b5ddf953e01ed1915e7230121d0702"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
+<tr class="memitem:ad3b5ddf953e01ed1915e7230121d0702 template"><td class="memItemLeft">T&#160;</td><td class="memItemRight"><a class="el" href="#ad3b5ddf953e01ed1915e7230121d0702">LK::detail::down</a> (T x) noexcept</td></tr>
 <tr class="memitem:aa21d5a0e522f35cd0747df2a584335cf" id="r_aa21d5a0e522f35cd0747df2a584335cf"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
 <tr class="memitem:aa21d5a0e522f35cd0747df2a584335cf template"><td class="memItemLeft">constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#aa21d5a0e522f35cd0747df2a584335cf">LK::detail::to_u64_saturated</a> (T v) noexcept</td></tr>
+<tr class="memitem:a1060e5cb1937c533fd2e8f9609cecda3" id="r_a1060e5cb1937c533fd2e8f9609cecda3"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
+<tr class="memitem:a1060e5cb1937c533fd2e8f9609cecda3 template"><td class="memItemLeft">constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a1060e5cb1937c533fd2e8f9609cecda3">LK::detail::floor_half_pi_over_u</a> () noexcept</td></tr>
+<tr class="memitem:a4817fe1aa2b3fe6aabe49bf3f9e6ae31" id="r_a4817fe1aa2b3fe6aabe49bf3f9e6ae31"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
+<tr class="memitem:a4817fe1aa2b3fe6aabe49bf3f9e6ae31 template"><td class="memItemLeft">T&#160;</td><td class="memItemRight"><a class="el" href="#a4817fe1aa2b3fe6aabe49bf3f9e6ae31">LK::detail::sumsq3</a> (<a class="el" href="#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &amp;v, int &amp;k) noexcept</td></tr>
+<tr class="memitem:a6907a36373959d3bbfb222792d185529" id="r_a6907a36373959d3bbfb222792d185529"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
+<tr class="memitem:a6907a36373959d3bbfb222792d185529 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6907a36373959d3bbfb222792d185529">LK::detail::normalize3</a> (<a class="el" href="#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; &amp;v) noexcept</td></tr>
 <tr class="memitem:a6ba00cda087bb592d724a2795b051b18" id="r_a6ba00cda087bb592d724a2795b051b18"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
 <tr class="memitem:a6ba00cda087bb592d724a2795b051b18 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6ba00cda087bb592d724a2795b051b18">LK::detail::scale</a> (T &amp;x, T &amp;y)</td></tr>
 <tr class="memitem:a1dee42b00e7e6c01c37b60ab83ee63bc" id="r_a1dee42b00e7e6c01c37b60ab83ee63bc"><td class="memTemplParams" colspan="2">template&lt;std::floating_point T&gt; </td></tr>
@@ -584,7 +594,7 @@ Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Certified linking number and writhe of closed polygonal curves. </p>
 <p>The algorithm is described in E. Bertolazzi, R. Ghiloni, R. Specogna, "Efficient computation of Linking number with certification", arXiv:1912.13121. Every angle contribution carries a rigorous bound of its floating point error, so a result is <em>certified</em> when the final accumulated error is smaller than one half.</p>
-<p>Requires C++20. </p>
+<p>Bounds apply to the stored coordinates and require binary rounding to nearest, no contraction or reassociation and no harmful underflow or overflow. The writhe also assumes the accuracy stated in writhe(). Requires C++20. </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a842c842aa3e71ea148d7819932c4ede4" name="a842c842aa3e71ea148d7819932c4ede4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a842c842aa3e71ea148d7819932c4ede4">&#9670;&#160;</a></span>Vec3</h2>
@@ -732,7 +742,7 @@ template&lt;std::floating_point T&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Euclidean distance of two points, computed with <span class="tt">std::hypot</span>. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+<p>Euclidean distance of two points, computed with <span class="tt">std::hypot</span> (utility function, not used by the certified algorithm). </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>floating point type </td></tr>
   </table>
@@ -794,6 +804,74 @@ template&lt;std::floating_point T&gt; </div>
 
 </div>
 </div>
+<a id="ad3b5ddf953e01ed1915e7230121d0702" name="ad3b5ddf953e01ed1915e7230121d0702"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3b5ddf953e01ed1915e7230121d0702">&#9670;&#160;</a></span>down()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T LK::detail::down </td>
+          <td>(</td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Step toward negative infinity for a lower bound in the estimator. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>rounded result of an elementary operation </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the predecessor of x </dd></dl>
+
+</div>
+</div>
+<a id="a1060e5cb1937c533fd2e8f9609cecda3" name="a1060e5cb1937c533fd2e8f9609cecda3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1060e5cb1937c533fd2e8f9609cecda3">&#9670;&#160;</a></span>floor_half_pi_over_u()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint64_t LK::detail::floor_half_pi_over_u </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Floor of \( \pi/(2u) = \pi\,2^{p-1} \), with \( u=2^{-p} \) the unit roundoff of <span class="tt">T</span> ( \( p \) = <span class="tt">std::numeric_limits&lt;T&gt;::digits</span>), computed exactly from \( \lfloor\pi\,2^{62}\rfloor \) and saturated at the largest <span class="tt">std::uint64_t</span> when it does not fit ( \( p\ge 64 \)). This is the constant \( I_{\max} \) of the paper. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>floating point type (radix 2) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>\( \lfloor\pi/(2u)\rfloor \) or <span class="tt">std::numeric_limits&lt;std::uint64_t&gt;::max()</span> </dd></dl>
+
+</div>
+</div>
 <a id="a1dee42b00e7e6c01c37b60ab83ee63bc" name="a1dee42b00e7e6c01c37b60ab83ee63bc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1dee42b00e7e6c01c37b60ab83ee63bc">&#9670;&#160;</a></span>norm3()</h2>
 
@@ -818,7 +896,7 @@ template&lt;std::floating_point T&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Euclidean norm of a 3D vector, computed with <span class="tt">std::hypot</span> (no spurious overflow or underflow). </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+<p>Euclidean norm of a 3D vector, computed as in Lemma A.5 of the paper, \( \mathrm{fl}(\sqrt{\mathrm{fl}(a^2+b^2+c^2)}) \) (sum of squares from left to right), so that its relative error is at most \( 2.501\,u \) (Corollary A.2). No spurious overflow or underflow: when the plain formula is not safe the components are first scaled by an exact power of 2. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>floating point type </td></tr>
   </table>
@@ -830,7 +908,46 @@ template&lt;std::floating_point T&gt; </div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>\( \|\mathbf{v}\|_2 \) </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>\( \|\mathbf{v}\|_2 \) (NaN if a component is NaN, infinite if a component is infinite or the norm overflows) </dd></dl>
+
+</div>
+</div>
+<a id="a6907a36373959d3bbfb222792d185529" name="a6907a36373959d3bbfb222792d185529"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6907a36373959d3bbfb222792d185529">&#9670;&#160;</a></span>normalize3()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LK::detail::normalize3 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Normalize <span class="tt">v</span> as in step 4 of <span class="tt">buildAngle</span> of the paper, \( \mathbf{v}\leftarrow \mathrm{fl}(\mathbf{v}/d) \) with \( d=\mathrm{fl}(\sqrt{\mathrm{fl}(a^2+b^2+c^2)}) \) (Lemma A.5), without spurious overflow or underflow. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>floating point type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">v</td><td>the vector, left unchanged if it is the null vector (<span class="tt">Angle::build</span> rejects null directions) </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -878,6 +995,51 @@ template&lt;std::floating_point T&gt; </div>
 
 </div>
 </div>
+<a id="a4817fe1aa2b3fe6aabe49bf3f9e6ae31" name="a4817fe1aa2b3fe6aabe49bf3f9e6ae31"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4817fe1aa2b3fe6aabe49bf3f9e6ae31">&#9670;&#160;</a></span>sumsq3()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T LK::detail::sumsq3 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a842c842aa3e71ea148d7819932c4ede4">Vec3</a>&lt; T &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>v</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int &amp;</td>          <td class="paramname"><span class="paramname"><em>k</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Sum of the squares \( (a^2+b^2)+c^2 \) of the components of <span class="tt">v</span> scaled by \( 2^{-k} \) (evaluated left to right, one rounding per operation). <span class="tt">k=0</span> and no scaling when the plain evaluation cannot overflow nor lose accuracy by underflow; otherwise the (exact) power of 2 scaling brings the largest component in \( [1/2,1) \). Rounding being invariant under power of 2 scalings, the result carries exactly the rounding errors of the formula analysed in the paper. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>floating point type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">v</td><td>the vector </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">k</td><td>exponent of the scaling </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the scaled sum of squares; NaN or infinite if <span class="tt">v</span> has a non finite component </dd></dl>
+
+</div>
+</div>
 <a id="aa21d5a0e522f35cd0747df2a584335cf" name="aa21d5a0e522f35cd0747df2a584335cf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa21d5a0e522f35cd0747df2a584335cf">&#9670;&#160;</a></span>to_u64_saturated()</h2>
 
@@ -915,6 +1077,40 @@ template&lt;std::floating_point T&gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">static_cast&lt;std::uint64_t&gt;(v)</span> if \( v &lt; 2^{64} \), <span class="tt">std::numeric_limits&lt;std::uint64_t&gt;::max()</span> otherwise </dd></dl>
+
+</div>
+</div>
+<a id="a2103a327ccd65a72e07c1444373e99ef" name="a2103a327ccd65a72e07c1444373e99ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2103a327ccd65a72e07c1444373e99ef">&#9670;&#160;</a></span>up()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T LK::detail::up </td>
+          <td>(</td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Step toward positive infinity for an upper bound in the estimator. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>rounded result of an elementary operation </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>the successor of x </dd></dl>
 
 </div>
 </div>

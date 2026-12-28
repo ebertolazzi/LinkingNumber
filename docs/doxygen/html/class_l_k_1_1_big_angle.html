@@ -539,9 +539,9 @@ Public Types</h2></td></tr>
 <tr class="memitem:a63f256d67d73d842662241d84accd7e4" id="r_a63f256d67d73d842662241d84accd7e4"><td class="memItemLeft"><a id="a63f256d67d73d842662241d84accd7e4" name="a63f256d67d73d842662241d84accd7e4"></a>
 using&#160;</td><td class="memItemRight"><b>real_type</b> = T</td></tr>
 <tr class="memdesc:a63f256d67d73d842662241d84accd7e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">floating point type used by the class <br /></td></tr>
-<tr class="memitem:adc468118123fb3edf79f231b4617f41a" id="r_adc468118123fb3edf79f231b4617f41a"><td class="memItemLeft"><a id="adc468118123fb3edf79f231b4617f41a" name="adc468118123fb3edf79f231b4617f41a"></a>
-using&#160;</td><td class="memItemRight"><b>int_type</b> = int</td></tr>
-<tr class="memdesc:adc468118123fb3edf79f231b4617f41a"><td class="mdescLeft">&#160;</td><td class="mdescRight">integer type used for turn numbers <br /></td></tr>
+<tr class="memitem:a741437bad4195e99231c56b42a855a87" id="r_a741437bad4195e99231c56b42a855a87"><td class="memItemLeft"><a id="a741437bad4195e99231c56b42a855a87" name="a741437bad4195e99231c56b42a855a87"></a>
+using&#160;</td><td class="memItemRight"><b>int_type</b> = std::int64_t</td></tr>
+<tr class="memdesc:a741437bad4195e99231c56b42a855a87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulation is wider than the public linking number type. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -552,7 +552,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aaafd77af20bb0e712684713f85bca201" id="r_aaafd77af20bb0e712684713f85bca201"><td class="memItemLeft"><a id="aaafd77af20bb0e712684713f85bca201" name="aaafd77af20bb0e712684713f85bca201"></a>
 void&#160;</td><td class="memItemRight"><b>init</b> () noexcept</td></tr>
 <tr class="memdesc:aaafd77af20bb0e712684713f85bca201"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset to the angle 0 with null error. <br /></td></tr>
-<tr class="memitem:a32fefb1746bdc4dcff6b668727afd5ed" id="r_a32fefb1746bdc4dcff6b668727afd5ed"><td class="memItemLeft"><a class="el" href="#adc468118123fb3edf79f231b4617f41a">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a32fefb1746bdc4dcff6b668727afd5ed">getSigma</a> () const noexcept</td></tr>
+<tr class="memitem:a32fefb1746bdc4dcff6b668727afd5ed" id="r_a32fefb1746bdc4dcff6b668727afd5ed"><td class="memItemLeft"><a class="el" href="#a741437bad4195e99231c56b42a855a87">int_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a32fefb1746bdc4dcff6b668727afd5ed">getSigma</a> () const noexcept</td></tr>
 <tr class="memitem:a3776d6fe08556fcf12eaac4db7da6890" id="r_a3776d6fe08556fcf12eaac4db7da6890"><td class="memItemLeft"><a class="el" href="#a63f256d67d73d842662241d84accd7e4">real_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3776d6fe08556fcf12eaac4db7da6890">getError</a> () const noexcept</td></tr>
 <tr class="memitem:af3fa8c50de1c676d0e4d0fbdc220c3f0" id="r_af3fa8c50de1c676d0e4d0fbdc220c3f0"><td class="memItemLeft"><a class="el" href="#a63f256d67d73d842662241d84accd7e4">real_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#af3fa8c50de1c676d0e4d0fbdc220c3f0">getAngle</a> () const</td></tr>
 <tr class="memitem:ae630ab2e67a7c7651cc633b1560151c0" id="r_ae630ab2e67a7c7651cc633b1560151c0"><td class="memItemLeft"><a class="el" href="#a63f256d67d73d842662241d84accd7e4">real_type</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae630ab2e67a7c7651cc633b1560151c0">getFraction</a> () const</td></tr>
@@ -565,21 +565,19 @@ Friends</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_static_attribs_struct_l_k_1_1_constants"><td colspan="2">Static Public Attributes inherited from <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants&lt; T &gt;</a></td></tr>
-<tr class="memitem:a9c1c6cc71292ab7891f1f51a394cc605 pub_static_attribs_struct_l_k_1_1_constants" id="r_a9c1c6cc71292ab7891f1f51a394cc605"><td class="memItemLeft">
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi</b> = std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a9c1c6cc71292ab7891f1f51a394cc605 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">machine epsilon <span class="tt">std::numeric_limits&lt;T&gt;::epsilon()</span> <br /></td></tr>
-<tr class="memitem:a2accf2e727e91d8c526f488651731867 pub_static_attribs_struct_l_k_1_1_constants" id="r_a2accf2e727e91d8c526f488651731867"><td class="memItemLeft">
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_x</b> = T(57.515) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a2accf2e727e91d8c526f488651731867 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the x-coordinate, \( 57.515\,\epsilon \) <br /></td></tr>
-<tr class="memitem:a23766b1b7fe7f6d170f90905906dd21f pub_static_attribs_struct_l_k_1_1_constants" id="r_a23766b1b7fe7f6d170f90905906dd21f"><td class="memItemLeft">
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_y</b> = T(20.257) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a23766b1b7fe7f6d170f90905906dd21f pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the y-coordinate, \( 20.257\,\epsilon \) <br /></td></tr>
-<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e pub_static_attribs_struct_l_k_1_1_constants" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a></td></tr>
+<tr class="memitem:ab41a8c01a40dc5826d30f4cd1e0e4527 pub_static_attribs_struct_l_k_1_1_constants" id="r_ab41a8c01a40dc5826d30f4cd1e0e4527"><td class="memItemLeft">
+static constexpr T&#160;</td><td class="memItemRight"><b>u_round</b> = std::numeric_limits&lt;T&gt;::epsilon() / 2</td></tr>
+<tr class="memdesc:ab41a8c01a40dc5826d30f4cd1e0e4527 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">unit roundoff \( u = 2^{-p} \) (half of the machine epsilon) <br /></td></tr>
+<tr class="memitem:a8b747660994e45f9900a1fc4f2dc877e pub_static_attribs_struct_l_k_1_1_constants" id="r_a8b747660994e45f9900a1fc4f2dc877e"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a8b747660994e45f9900a1fc4f2dc877e">c_sum</a> = T(2829)/1000 + 4*<a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:a6fc0dd536a3000610ddba8cb5a8c7a36 pub_static_attribs_struct_l_k_1_1_constants" id="r_a6fc0dd536a3000610ddba8cb5a8c7a36"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a6fc0dd536a3000610ddba8cb5a8c7a36">tau_x</a> = (T(5003)/100 + 64*<a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:aae730384b3e4f1ebd7833670804c6d83 pub_static_attribs_struct_l_k_1_1_constants" id="r_aae730384b3e4f1ebd7833670804c6d83"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#aae730384b3e4f1ebd7833670804c6d83">tau_y</a> = (T(2235)/100 + 32*<a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:a0492b2f0ba9f82c1b784deceec1a6896 pub_static_attribs_struct_l_k_1_1_constants" id="r_a0492b2f0ba9f82c1b784deceec1a6896"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a0492b2f0ba9f82c1b784deceec1a6896">delta_p</a></td></tr>
+<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e pub_static_attribs_struct_l_k_1_1_constants" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a> = <a class="el" href="linking__number_8hh.html#a1060e5cb1937c533fd2e8f9609cecda3">detail::floor_half_pi_over_u</a>&lt;T&gt;()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;std::floating_point T&gt;<br />
 class LK::BigAngle&lt; T &gt;</div><p>Sum of angles with error propagation.</p>
-<p>The accumulated angle is kept as a unit vector direction \( (X,Y) \) plus the integer number of full turns <span class="tt">SIGMA</span>. The rigorous bound of the accumulated error (in units of the machine epsilon) is split in an integer part <span class="tt">I</span> and a fractional part <span class="tt">R</span>, so that very long sums do not lose the error information. After summing all the contributions of two closed curves, <span class="tt"><a class="el" href="#a32fefb1746bdc4dcff6b668727afd5ed">getSigma()</a></span> is the linking number, certified if \( \mathrm{getError()}/2\pi &lt; 1/2 \). </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+<p>The accumulated angle is kept as a rescaled direction \( (X,Y) \) plus the integer number of full turns <span class="tt">SIGMA</span>. The rigorous bound of the accumulated error (in units of the unit roundoff \( u \)) is split in an integer part <span class="tt">I</span> and a fractional part <span class="tt">R</span>, so that very long sums do not lose the error information. After summing all the contributions of two closed curves, <span class="tt"><a class="el" href="#a32fefb1746bdc4dcff6b668727afd5ed">getSigma()</a></span> is the linking number, certified if \( \mathrm{getError()}/2\pi &lt; 1/2 \) (the accumulation fails earlier, when the bound reaches \( \pi/2 \), see <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">Constants::I_max</a></span>). </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>floating point type </td></tr>
   </table>
@@ -664,7 +662,7 @@ template&lt;std::floating_point T&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>rigorous bound of the absolute floating point error of the accumulated angle, \( (I+R)\,\epsilon \) </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>rigorous bound of the absolute floating point error of the accumulated triple in radians, rounded outwards. This excludes conversion to a scalar angle by <span class="tt"><a class="el" href="#af3fa8c50de1c676d0e4d0fbdc220c3f0">getAngle</a></span> or <span class="tt"><a class="el" href="#ae630ab2e67a7c7651cc633b1560151c0">getFraction</a></span>. </dd></dl>
 
 </div>
 </div>
@@ -708,7 +706,7 @@ template&lt;std::floating_point T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#adc468118123fb3edf79f231b4617f41a">int_type</a> <a class="el" href="class_l_k_1_1_big_angle.html">LK::BigAngle</a>&lt; T &gt;::getSigma </td>
+          <td class="memname"><a class="el" href="#a741437bad4195e99231c56b42a855a87">int_type</a> <a class="el" href="class_l_k_1_1_big_angle.html">LK::BigAngle</a>&lt; T &gt;::getSigma </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -749,7 +747,7 @@ template&lt;std::floating_point T&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">*this</span> </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
-    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the accumulated error exceeds <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">Constants::I_max</a></span> </td></tr>
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the error budget or the signed turn range is exceeded </td></tr>
   </table>
   </dd>
 </dl>
@@ -781,7 +779,7 @@ template&lt;std::floating_point T&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">*this</span> </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
-    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the accumulated error exceeds <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">Constants::I_max</a></span> </td></tr>
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the error budget or the signed turn range is exceeded </td></tr>
   </table>
   </dd>
 </dl>
@@ -813,7 +811,7 @@ template&lt;std::floating_point T&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">*this</span> </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
-    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the accumulated error exceeds <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">Constants::I_max</a></span> </td></tr>
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the error budget or the signed turn range is exceeded </td></tr>
   </table>
   </dd>
 </dl>
@@ -845,7 +843,7 @@ template&lt;std::floating_point T&gt; </div>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">*this</span> </dd></dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
-    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the accumulated error exceeds <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">Constants::I_max</a></span> </td></tr>
+    <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if the error budget or the signed turn range is exceeded </td></tr>
   </table>
   </dd>
 </dl>

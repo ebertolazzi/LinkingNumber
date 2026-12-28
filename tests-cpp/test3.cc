@@ -29,9 +29,9 @@ namespace {
   static_assert( LK::PointRange<std::vector<MyPoint>,double> );
   static_assert( !LK::PointRange<std::vector<int>,double> );
 
-  static_assert( LK::Constants<double>::I_max ==
-                 static_cast<std::uint64_t>( 1.570796327/std::numeric_limits<double>::epsilon() ) );
-  static_assert( LK::Constants<double>::u_epsi_x == 57.515*std::numeric_limits<double>::epsilon() );
+  // I_max = floor(pi/(2u)) = floor(pi*2^52), tau_x = 50.03u (paper constants)
+  static_assert( LK::Constants<double>::I_max == 14148475504056880ULL );
+  static_assert( LK::Constants<double>::tau_x >= 50.03*(std::numeric_limits<double>::epsilon()/2) );
   static_assert( LK::Constants<long double>::I_max > 0 );
   static_assert( !std::is_copy_constructible_v<LK::LinkingNumber<double>> );
   static_assert( !std::is_copy_assignable_v<LK::LinkingNumber<double>> );

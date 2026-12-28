@@ -37,9 +37,9 @@ lk.add_curve( 1, curve, npts );   // double curve[npts][3]
 
 ```cpp
 int L = lk.eval( 0, 1 );          // throws LK::Error if not certified
-int L = lk.eval_mt( 0, 1 );       // multi-threaded
+L = lk.eval_mt( 0, 1 );           // multi-threaded
 
-int L; double fraction;
+double fraction;
 lk.evaluate( 0, 1, L, fraction ); // certified when fraction < 0.5
 
 double err;
@@ -47,8 +47,14 @@ double W = lk.writhe( 0, err );
 ```
 
 With many curves stored, `evals` fills a matrix of linking numbers (Fortran
-ordering, `mat[i+ni*j]`), computed in parallel. A curve cannot be linked with
-itself: `eval`, `eval_mt`, `evaluate` and `evals` throw LK::Error when a curve is
-asked against itself (`i == j`; the self linking is the `writhe`). All of them also
-check the residual angle and refuse inputs that are not closed curves. Every
-failure is reported by an exception of type LK::Error.
+ordering, `mat[i+ni*j]`), computed in parallel. Linking requires disjoint closed chains in
+distinct slots. The final residual check detects some violations of these
+conditions. A shared vertex across slots raises `LK::Error`, as does a
+result outside the public `int` range. The internal turn count uses
+`std::int64_t`. Recompile code that uses `BigAngle` after this change.
+
+To calculate writhe for several disjoint closed components, use
+`add_segment` to store their edges in one slot. Exact equality of endpoint
+coordinates defines incidence, independent of edge order. No separator
+is needed. Each unordered nonincident pair is evaluated once. Positive
+and negative integer weights use binary doubling and addition.

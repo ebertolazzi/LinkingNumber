@@ -37,6 +37,8 @@
 namespace LK {
 
   using std::abs;
+  using detail::down;
+  using detail::up;
 
   namespace {
 
@@ -58,6 +60,114 @@ namespace LK {
       } // jthread destructors join
       for ( auto const & e : errors )
         if ( e ) std::rethrow_exception( e );
+    }
+
+    // ------------------------------------------------------------------------
+    //  Error accumulation of procedure `link` of the paper (units of u):
+    //    I <- I + floor(E),  R <- E - floor(E),  fail unless I < I_max.
+    //  `I_add` is the integer part of an error already accumulated elsewhere
+    //  (merge of partial sums).  The conversion to `std::uint64_t` and the sum
+    //  are done only when they cannot overflow (E can be huge when R is just
+    //  above the threshold delta' u).  Returns false (nothing modified) if the
+    //  bound I_max is reached or E is NaN.
+    // ------------------------------------------------------------------------
+    template <std::floating_point T>
+    [[nodiscard]] bool
+    add_error( std::uint64_t & I, T & R, std::uint64_t I_add, T E ) noexcept {
+      constexpr std::uint64_t I_max = Constants<T>::I_max;
+      if ( !( E < static_cast<T>(I_max) ) ) return false;   // also NaN
+      T const fE = std::floor( E );
+      auto const f = static_cast<std::uint64_t>( fE );       // < 2^64
+      if ( I_add >= I_max ) return false;
+      std::uint64_t room = I_max - I_add;                    // > 0
+      if ( I >= room ) return false;
+      room -= I;                                             // > 0
+      if ( f >= room ) return false;
+      I += I_add + f;
+      R  = E - fE;
+      return true;
+    }
+
+    // Check before doing signed arithmetic, including subtraction of INT64_MIN.
+    std::int64_t
+    checked_turns( std::int64_t a, std::int64_t b, bool subtract ) {
+      constexpr auto lo = std::numeric_limits<std::int64_t>::min();
+      constexpr auto hi = std::numeric_limits<std::int64_t>::max();
+      if ( subtract ) {
+        LK_ASSERT( b > 0 ? a >= lo+b : a <= hi+b, "turn count out of range" );
+        return a-b;
+      }
+      LK_ASSERT( b > 0 ? a <= hi-b : a >= lo-b, "turn count out of range" );
+      return a+b;
+    }
+
+    template <std::floating_point T>
+    int
+    checked_link( BigAngle<T> const & total ) {
+      total.checkSigma();
+      auto const turns = total.getSigma();
+      LK_ASSERT( turns >= std::numeric_limits<int>::min() && turns <= std::numeric_limits<int>::max(),
+                 "linking number out of int range: " << turns );
+      return static_cast<int>(turns);
+    }
+
+    template <std::floating_point T>
+    T
+    upper_ratio( T radius ) {
+      // The input radius is the computed R of Lemma A.9. At fixed R
+      // the ratio increases with delta. Enclose its denominator from below.
+      // For well separated directions (du/radius)^2 <= u. Then
+      // 1/sqrt(1-u) <= 1+u, so a precomputed upper numerator suffices.
+      constexpr T u = Constants<T>::u_round;
+      constexpr T delta = Constants<T>::delta_p;
+      constexpr T du = delta*u;
+      constexpr int k = std::min(63, std::numeric_limits<T>::digits/2);
+      constexpr T limit = delta / T(std::uint64_t(1) << k);
+      constexpr T numerator = delta*(1+2*u) + 64*u; // successor in [32,64)
+      if ( radius >= limit ) return up( numerator/radius );
+
+      T const square = down( down(radius-du) * down(radius+du) );
+      LK_ASSERT( square > 0, "Angle::build, unresolved error denominator" );
+      T const lower = down( std::sqrt(square) );
+      LK_ASSERT( lower > 0, "Angle::build, unresolved error denominator" );
+      return up( delta/lower );
+    }
+
+    template <std::floating_point T, typename Term>
+    void
+    add_weighted( BigAngle<T> & sum, Term const & term, int weight ) {
+      if ( weight ==  1 ) { sum += term; return; }
+      if ( weight == -1 ) { sum -= term; return; }
+      if ( weight ==  0 ) return;
+
+      // Unsigned subtraction also gives the magnitude of INT_MIN.
+      unsigned n = static_cast<unsigned>(weight);
+      if ( weight < 0 ) n = 0u - n;
+      BigAngle<T> power;
+      if constexpr ( std::same_as<Term,BigAngle<T>> ) power = term;
+      else power += term;
+      for (;;) {
+        if ( n & 1u ) {
+          if ( weight < 0 ) sum -= power;
+          else              sum += power;
+        }
+        n >>= 1;
+        if ( n == 0 ) return;
+        power += power; // combine reads both errors before committing the sum
+      }
+    }
+
+    template <std::floating_point T>
+    T
+    finish_writhe( BigAngle<T> const & total, T & err ) {
+      // One copy of each unordered pair was accumulated. The final
+      // doubling is exact. Include atan2 and scalar reconstruction.
+      T const bound   = total.getError();
+      T const angular = bound == 0 ? 0 : up( bound / down(std::numbers::pi_v<T>) );
+      T const turns   = total.getSigma() == 0 ? 0 : up( abs(T(total.getSigma())) );
+      T const scalar  = (16*Constants<T>::u_round) * up( 1+turns );
+      err = up( angular+scalar );
+      return 2*total.getFraction();
     }
 
     unsigned
@@ -91,31 +201,15 @@ namespace LK {
     Vec3<T> gamma = { Q2[0]-P2[0], Q2[1]-P2[1], Q2[2]-P2[2] };
     Vec3<T> omega = { Q2[0]-P1[0], Q2[1]-P1[1], Q2[2]-P1[2] };
 
-    real_type len_alpha = norm3(alpha);
-    real_type len_beta  = norm3(beta);
-    real_type len_gamma = norm3(gamma);
-    real_type len_omega = norm3(omega);
-
-    if ( len_alpha > 0 ) {
-      alpha[0] /= len_alpha;
-      alpha[1] /= len_alpha;
-      alpha[2] /= len_alpha;
-    }
-    if ( len_beta > 0 ) {
-      beta[0] /= len_beta;
-      beta[1] /= len_beta;
-      beta[2] /= len_beta;
-    }
-    if ( len_gamma > 0 ) {
-      gamma[0] /= len_gamma;
-      gamma[1] /= len_gamma;
-      gamma[2] /= len_gamma;
-    }
-    if ( len_omega > 0 ) {
-      omega[0] /= len_omega;
-      omega[1] /= len_omega;
-      omega[2] /= len_omega;
-    }
+    // Incident pairs in the writhe are omitted by the caller. For the
+    // linking number a common vertex violates the disjointness hypothesis.
+    constexpr Vec3<T> zero{};
+    LK_ASSERT( alpha != zero && beta != zero && gamma != zero && omega != zero,
+               "Angle::build, segments share an endpoint" );
+    detail::normalize3(alpha);
+    detail::normalize3(beta);
+    detail::normalize3(gamma);
+    detail::normalize3(omega);
 
     Vec3<T> t1 = { alpha[0] + gamma[0], alpha[1] + gamma[1], alpha[2] + gamma[2] };
     Vec3<T> t2 = cross( alpha, gamma );
@@ -130,58 +224,35 @@ namespace LK {
     LK_ASSERT(
       std::isfinite(x1) && std::isfinite(y1) &&
       std::isfinite(x2) && std::isfinite(y2),
-      "found unormalized number(s):" <<
+      "found non-finite value(s):" <<
       "\nx1 = " << x1 <<
       "\ny1 = " << y1 <<
       "\nx2 = " << x2 <<
       "\ny2 = " << y2
     );
 
-    // Even when y1 and y2 have the same sign the angle between (x1,y1) and
-    // (x2,y2) is not necessarily null (it may be O(1) when the end points of
-    // the segments nearly touch): x,y are always built from the dot and cross
-    // products.  The tests below only reject configurations that cannot be
-    // certified.
-    if ( (y1 >= 0 && y2 >= 0) || (y1 <= 0 && y2 <= 0) ) {
-      LK_ASSERT(
-        x1 > u_epsi_x && x2 > u_epsi_x,
-        "Angle::build, ambiguos angle\nx1 = " << x1 <<
-        "\nx2 = " << x2 <<
-        "\ny1 = " << y1 <<
-        "\ny2 = " << y2 <<
-        " (probable intersection)" <<
-        "\nP1 = " << P1[0] << " " << P1[1] << " " << P1[2] <<
-        "\nP2 = " << P2[0] << " " << P2[1] << " " << P2[2] <<
-        "\nQ1 = " << Q1[0] << " " << Q1[1] << " " << Q1[2] <<
-        "\nQ2 = " << Q2[0] << " " << Q2[1] << " " << Q2[2] <<
-        "\nalpha = " << alpha[0] << " " << alpha[1] << " " << alpha[2] <<
-        "\nbeta  = " << beta [0] << " " << beta [1] << " " << beta [2] <<
-        "\ngamma = " << gamma[0] << " " << gamma[1] << " " << gamma[2] <<
-        "\nomega = " << omega[0] << " " << omega[1] << " " << omega[2] <<
-        "\nt1    = " << t1[0] << " " << t1[1] << " " << t1[2] <<
-        "\nt2    = " << t2[0] << " " << t2[1] << " " << t2[2] <<
-        "\ntmp   = " << tmp
-      );
-    } else {
-      // check if (x1,y1) and (x2,y2) are acceptable
-      LK_ASSERT(
-        abs(y1) > u_epsi_y || x1 > u_epsi_x,
-        "Angle::build, ambiguos angle\nx1 = " << x1 << "\ny1 = " << y1 <<
-        "\n(probable intersection)"
-      );
-      LK_ASSERT(
-        abs(y2) > u_epsi_y || x2 > u_epsi_x,
-        "Angle::build, ambiguos angle\nx2 = " << x2 << "\ny2 = " << y2 <<
-        "\n(probable intersection)"
-      );
-    }
+    // Branch cut guard (Lemmas A.7, A.8 and A.9): the computed points (x1,-y1)
+    // and (x2,y2) must be in a half plane that does not meet the cut of atan2.
+    // The angle is always obtained from the dot and cross products, also when
+    // y1 and y2 have the same sign (it may be O(1) when the end points of the
+    // segments nearly touch).
+    LK_ASSERT(
+      ( abs(y1) > tau_y || x1 > tau_x ) && ( abs(y2) > tau_y || x2 > tau_x ),
+      "Angle::build, ambiguous angle (probable intersection)" <<
+      "\nx1 = " << x1 << "\ny1 = " << y1 <<
+      "\nx2 = " << x2 << "\ny2 = " << y2 <<
+      "\nP1 = " << P1[0] << " " << P1[1] << " " << P1[2] <<
+      "\nP2 = " << P2[0] << " " << P2[1] << " " << P2[2] <<
+      "\nQ1 = " << Q1[0] << " " << Q1[1] << " " << Q1[2] <<
+      "\nQ2 = " << Q2[0] << " " << Q2[1] << " " << Q2[2]
+    );
 
     x = x1*x2+y1*y2;
     y = x1*y2-y1*x2;
 
     LK_ASSERT(
       std::isfinite(x) && std::isfinite(y),
-      "Angle::build, found unormalized number(s): x = " << x << "\ny = " << y
+      "Angle::build, found non-finite value(s): x = " << x << "\ny = " << y
     );
 
     s = ( y > 0 || (y == 0 && x < 0)) ? 1 : -1; // s(x,y)
@@ -194,20 +265,22 @@ namespace LK {
       sigma = ( s1*s2 > 0 && s1*s < 0 ) ? s1 : 0;
     }
 
-    real_type R1 = std::hypot(x1,y1);
-    real_type R2 = std::hypot(x2,y2);
+    // R = fl(sqrt(x1^2+y1^2)), R' = fl(sqrt(x2^2+y2^2)) (Corollary A.2, n=2)
+    real_type const R1 = std::sqrt( x1*x1 + y1*y1 );
+    real_type const R2 = std::sqrt( x2*x2 + y2*y2 );
 
-    // check if point angle is far from the origin
+    // min{R,R'} > delta' u (a NaN fails the test), see Lemma A.9
+    constexpr real_type du = delta_p * u_round;
     LK_ASSERT(
-      181 <= real_type(I_max)*R1 && 181 <= real_type(I_max)*R2,
+      R1 > du && R2 > du,
       "Angle::build, segments too close!\nR1 = " << R1 << " R2 = " << R2
     );
 
-    {
-      real_type c1 = real_type(2.829);
-      real_type c2 = real_type(57.516);
-      e = c1 + (c2/ R1 + c2/R2);
-    }
+    // error bound in units of u (Lemma A.9):
+    //   eps = 2.829 + d'/sqrt(R^2-(d'u)^2) + d'/sqrt(R'^2-(d'u)^2)
+    // R^2-(d'u)^2 is evaluated as (R-d'u)(R+d'u), which is the same quantity
+    // without cancellation near the threshold. For larger radii see upper_ratio.
+    e = up( up(c_sum + upper_ratio(R1)) + upper_ratio(R2) );
 
   }
 
@@ -223,134 +296,69 @@ namespace LK {
 
   template <std::floating_point T>
   BigAngle<T> &
-  BigAngle<T>::operator += ( BigAngle const & rhs ) {
-    // add angle
-    real_type nx = X*rhs.X - Y*rhs.Y;
-    real_type ny = X*rhs.Y + Y*rhs.X;
-    SIGMA += rhs.SIGMA;
-
-    // check sign if cross negative X axes
-    int_type ns = ( ny > 0 || (ny == 0 && nx < 0) ) ? 1 : -1;
-    if ( S*rhs.S > 0 && S*ns < 0 ) SIGMA -= ns;
-
-    // scale to avoid overflow
+  BigAngle<T>::combine(
+    T x, T y, int s, int_type turns, std::uint64_t integer_error, T error, bool subtract
+  ) {
+    // All rhs fields are passed by value, including for self-doubling.
+    if ( subtract ) { y = -y; s = -s; }
+    T nx = X*x - Y*y;
+    T ny = X*y + Y*x;
+    LK_ASSERT( nx != 0 || ny != 0, "BigAngle, null direction" );
+    int const ns = ( ny > 0 || (ny == 0 && nx < 0) ) ? 1 : -1;
+    auto next = checked_turns( SIGMA, turns, subtract );
+    if ( S == s && S != ns ) next = checked_turns( next, ns, true );
     detail::scale(nx,ny);
+    LK_ASSERT( ny != 0 || ns == (nx < 0 ? 1 : -1), "BigAngle, sign lost in rescaling" );
 
-    real_type c1 = real_type(2.829);
-    real_type E  = real_type(R+rhs.R+c1);
-    real_type fE = std::floor(E);
-
-    I += rhs.I + static_cast<std::uint64_t>(fE);
-    R  = E-fE;
-    X  = nx;
-    Y  = ny;
-    S  = ns;
-
-    LK_ASSERT( I <= I_max, "BigAngle::+=, Out of tolerance!" );
+    // Reserve room and update the error before publishing the new angle.
+    // On failure add_error leaves both fields unchanged.
+    T const E = up( up(error+c_sum) + R );
+    bool const ok = add_error( I, R, integer_error, E );
+    LK_ASSERT( ok, "BigAngle, Out of tolerance!" );
+    X = nx;
+    Y = ny;
+    S = ns;
+    SIGMA = next;
     return *this;
   }
-
-  // ------------------------------------------------------------------------
 
   template <std::floating_point T>
   BigAngle<T> &
-  BigAngle<T>::operator -= ( BigAngle const & rhs ) {
-
-    // add angle
-    real_type nx = Y*rhs.Y + X*rhs.X;
-    real_type ny = Y*rhs.X - X*rhs.Y;
-    SIGMA -= rhs.SIGMA;
-
-    // check sign if cross negative X axes
-    int_type ns = ( ny > 0 || (ny == 0 && nx < 0) ) ? 1 : -1;
-    if ( S*rhs.S < 0 && S*ns < 0 ) SIGMA -= ns;
-
-    // scale to avoid overflow
-    detail::scale(nx,ny);
-
-    real_type c1 = real_type(2.829);
-    real_type E  = real_type(R+rhs.R+c1);
-    real_type fE = std::floor(E);
-
-    I += rhs.I + static_cast<std::uint64_t>(fE);
-    R  = E-fE;
-    X  = nx;
-    Y  = ny;
-    S  = ns;
-
-    LK_ASSERT( I <= I_max, "BigAngle::-=, Out of tolerance!" );
-    return *this;
+  BigAngle<T>::operator += ( BigAngle<T> const & rhs ) {
+    return combine( rhs.X, rhs.Y, rhs.S, rhs.SIGMA, rhs.I, rhs.R, false );
   }
 
-  // ------------------------------------------------------------------------
+  template <std::floating_point T>
+  BigAngle<T> &
+  BigAngle<T>::operator -= ( BigAngle<T> const & rhs ) {
+    return combine( rhs.X, rhs.Y, rhs.S, rhs.SIGMA, rhs.I, rhs.R, true );
+  }
 
   template <std::floating_point T>
   BigAngle<T> &
   BigAngle<T>::operator += ( Angle<T> const & rhs ) {
-
-    // add angle X0,Y0 with x,y
-    real_type nx = X*rhs.x - Y*rhs.y;
-    real_type ny = X*rhs.y + Y*rhs.x;
-    SIGMA += rhs.sigma;
-
-    // check sign and crossing of the negative X axis
-    int_type ns = ( ny > 0 || (ny == 0 && nx < 0)) ? 1 : -1;
-    if ( S*rhs.s > 0 && S*ns < 0 ) SIGMA -= ns;
-
-    // rescale to avoid overflow
-    detail::scale(nx,ny);
-
-    real_type c1 = real_type(2.829);
-    real_type E  = real_type(c1+rhs.e+R);
-    real_type fE = std::floor(E);
-    I += static_cast<std::uint64_t>(fE);
-    R  = E-fE;
-    X  = nx;
-    Y  = ny;
-    S  = ns;
-
-    LK_ASSERT( I <= I_max, "BigAngle::operator +=, Out of tolerance!" );
-
-    return *this;
+    return combine( rhs.x, rhs.y, rhs.s, rhs.sigma, 0, rhs.e, false );
   }
-
-  // ------------------------------------------------------------------------
 
   template <std::floating_point T>
   BigAngle<T> &
   BigAngle<T>::operator -= ( Angle<T> const & rhs ) {
-
-    real_type nx = Y*rhs.y + X*rhs.x;
-    real_type ny = Y*rhs.x - X*rhs.y;
-    SIGMA -= rhs.sigma;
-
-    // check sign and crossing of the negative X axis
-    int_type ns = ( ny > 0 || (ny == 0 && nx < 0)) ? 1 : -1;
-    if ( S*rhs.s < 0 && S*ns < 0 ) SIGMA -= ns;
-
-    // rescale to avoid overflow
-    detail::scale(nx,ny);
-
-    real_type c1 = real_type(2.829);
-    real_type E  = real_type(c1+rhs.e+R);
-    real_type fE = std::floor(E);
-    I += static_cast<std::uint64_t>(fE);
-    R  = E-fE;
-    X  = nx;
-    Y  = ny;
-    S  = ns;
-
-    LK_ASSERT( I <= I_max, "BigAngle::operator -=, Out of tolerance!" );
-
-    return *this;
+    return combine( rhs.x, rhs.y, rhs.s, rhs.sigma, 0, rhs.e, true );
   }
 
   // ------------------------------------------------------------------------
 
   template <std::floating_point T>
+  T
+  BigAngle<T>::principal_angle() const {
+    // atan2(-0,x) would select -pi for x < 0, whereas s uses (-pi,pi].
+    return std::atan2( Y == 0 ? T(0) : Y, X );
+  }
+
+  template <std::floating_point T>
   void
   BigAngle<T>::checkSigma() const {
-    real_type angle = std::atan2( Y, X );
+    real_type angle = principal_angle();
     real_type err   = getError();
     LK_ASSERT(
       abs(angle) <= err*std::numbers::pi_v<real_type>/2,
@@ -364,13 +372,13 @@ namespace LK {
   template <std::floating_point T>
   typename BigAngle<T>::real_type
   BigAngle<T>::getAngle() const {
-    return std::atan2( Y, X )+real_type(2*SIGMA)*std::numbers::pi_v<real_type>;
+    return principal_angle()+(2*real_type(SIGMA))*std::numbers::pi_v<real_type>;
   }
 
   template <std::floating_point T>
   typename BigAngle<T>::real_type
   BigAngle<T>::getFraction() const {
-    return std::atan2( Y, X )/(2*std::numbers::pi_v<real_type>)+real_type(SIGMA);
+    return principal_angle()/(2*std::numbers::pi_v<real_type>)+real_type(SIGMA);
   }
 
   // ------------------------------------------------------------------------
@@ -575,11 +583,10 @@ namespace LK {
     Angle<T> angle;
     out_angle.init();
     for ( Segment const & Q : curve ) {
-      int_type w = Q.weight;
+      int_type const w = Q.weight;
       if ( w == 0 ) continue;
       angle.build( P1, P2, Q.P1, Q.P2 );
-      for (; w > 0; --w ) out_angle += angle;
-      for (; w < 0; ++w ) out_angle -= angle;
+      add_weighted( out_angle, angle, w );
     }
   }
 
@@ -597,12 +604,11 @@ namespace LK {
     out_angle.init();
     for ( std::size_t i = istart; i < curveA.size(); i += nstep ) {
       Segment const & S = curveA[i];
-      int_type w = S.weight;
+      int_type const w = S.weight;
       if ( w != 0 ) {
         BigAngle<T> tmp_angle;
         eval_row( S.P1, S.P2, curveB, tmp_angle );
-        for (; w > 0; --w ) out_angle += tmp_angle;
-        for (; w < 0; ++w ) out_angle -= tmp_angle;
+        add_weighted( out_angle, tmp_angle, w );
       }
     }
   }
@@ -642,10 +648,10 @@ namespace LK {
     BigAngle<T> total_angle;
     eval_rows( 0, 1, Ci, Cj, total_angle );
 
-    total_angle.checkSigma();
+    lk = checked_link( total_angle );
+    T const angular = total_angle.getError();
+    fraction = angular == 0 ? 0 : up( angular / (2*down(std::numbers::pi_v<T>)) );
     ++_lk_computed;
-    fraction = total_angle.getError() / (2*std::numbers::pi_v<real_type>);
-    lk       = total_angle.getSigma();
   }
 
   // ------------------------------------------------------------------------
@@ -671,9 +677,9 @@ namespace LK {
     for ( unsigned t = 1; t < nt; ++t )
       partial_big_angle[0] += partial_big_angle[t];
 
-    partial_big_angle[0].checkSigma();
+    int const lk = checked_link( partial_big_angle[0] );
     ++_lk_computed;
-    return partial_big_angle[0].getSigma();
+    return lk;
   }
 
   // ------------------------------------------------------------------------
@@ -725,26 +731,15 @@ namespace LK {
     Angle<T> angle;
     out_angle.init();
     std::size_t const n = curve.size();
-    // The last and the first edge (ignoring edges of weight 0, e.g. the open
-    // tail left by `add_point`) are neighbours too when the former ends where
-    // the latter starts, i.e. when the curve is closed: they share a vertex,
-    // their contribution is zero and the angle of such a pair is ambiguous.
-    std::size_t first = 0, last = n;
-    while ( first < n && curve[first].weight == 0 ) ++first;
-    while ( last > first && curve[last-1].weight == 0 ) --last;
-    bool const closed = last > first + 2 && curve[last-1].P2 == curve[first].P1;
-    std::size_t const cyc_a = first, cyc_b = last-1; // meaningful if `closed`
-    for ( std::size_t k = 0; k < n; ++k ) {
-      // skip the segment itself and its two neighbours
-      if ( (k > i_skip ? k-i_skip : i_skip-k) < 2 ) continue;
-      if ( closed &&
-           ( (k == cyc_a && i_skip == cyc_b) || (k == cyc_b && i_skip == cyc_a) ) ) continue;
+    // An unordered pair contributes twice. Incidence is geometric, even
+    // when several components or arbitrarily ordered edges share a slot.
+    for ( std::size_t k = i_skip+1; k < n; ++k ) {
       Segment const & Q = curve[k];
-      int_type w = Q.weight;
+      int_type const w = Q.weight;
       if ( w == 0 ) continue;
+      if ( P1 == Q.P1 || P1 == Q.P2 || P2 == Q.P1 || P2 == Q.P2 ) continue;
       angle.build( P1, P2, Q.P1, Q.P2 );
-      for (; w > 0; --w ) out_angle += angle;
-      for (; w < 0; ++w ) out_angle -= angle;
+      add_weighted( out_angle, angle, w );
     }
   }
 
@@ -761,12 +756,11 @@ namespace LK {
     out_angle.init();
     for ( std::size_t i = istart; i < curve.size(); i += nstep ) {
       Segment const & S = curve[i];
-      int_type w = S.weight;
+      int_type const w = S.weight;
       if ( w != 0 ) {
         BigAngle<T> tmp_angle;
         writhe_row( i, S.P1, S.P2, curve, tmp_angle );
-        for (; w > 0; --w ) out_angle += tmp_angle;
-        for (; w < 0; ++w ) out_angle -= tmp_angle;
+        add_weighted( out_angle, tmp_angle, w );
       }
     }
   }
@@ -790,8 +784,7 @@ namespace LK {
     BigAngle<T> total_angle;
     writhe_rows( 0, 1, C, total_angle );
 
-    err = total_angle.getError();
-    return total_angle.getFraction();
+    return finish_writhe( total_angle, err );
   }
 
   // ------------------------------------------------------------------------
@@ -820,8 +813,7 @@ namespace LK {
     for ( unsigned t = 1; t < nt; ++t )
       partial_big_angle[0] += partial_big_angle[t];
 
-    err = partial_big_angle[0].getError();
-    return partial_big_angle[0].getFraction();
+    return finish_writhe( partial_big_angle[0], err );
   }
 
   // explicit instantiation

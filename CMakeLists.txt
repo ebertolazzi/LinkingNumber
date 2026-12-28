@@ -87,13 +87,12 @@ target_link_libraries(
   PUBLIC  Threads::Threads
   PRIVATE $<BUILD_INTERFACE:linking_number_options>
 )
-# The error bounds of the algorithm assume plain IEEE operations: forbid fused
-# multiply-add contraction so that results do not depend on the compiler
-# (GCC contracts by default, Clang only within an expression) and match the
-# MEX files built with the `mex` command (which passes -ffp-contract=off).
+# The proof assumes individual IEEE operations with no reassociation or
+# contraction. Keep this policy private to the numerical implementation.
 target_compile_options(
   linking_number PRIVATE
-  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang,IntelLLVM>:-ffp-contract=off>
+  "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang,IntelLLVM>:-fno-fast-math;-ffp-contract=off>"
+  $<$<CXX_COMPILER_ID:MSVC>:/fp:strict>
 )
 set_target_properties(
   linking_number PROPERTIES

@@ -26,7 +26,7 @@ Features
   (algorithm of Bertolazzi, Ghiloni and Specogna, [arXiv:1912.13121](https://arxiv.org/abs/1912.13121)).
 - **Exact on polygonal curves**: no quadrature, the Gauss integral is evaluated
   in closed form segment by segment as a sum of solid angles.
-- **Writhe** of a single closed curve with error bound.
+- **Writhe** of a closed polygon or a union of disjoint closed polygons, with an absolute error bound.
 - **Fast**: multithreaded evaluation (`eval_mt`, `writhe_mt`, `evals`).
 - **Modern C++20**: header + one source file, concepts for point types and
   ranges, `float` / `double` / `long double`, exceptions of type `LK::Error`.
@@ -167,10 +167,10 @@ int lknumber = lk.eval( curve1, n1, curve2, n2 );     // two n x 3 arrays
 int lknumber = lk.eval_mt( 0, 1 );                    // multi-threaded
 ```
 
-The function ``evaluate`` also returns the error bound: the result is certified
-when ``fraction < 0.5`` (``eval`` and ``eval_mt`` throw otherwise). All of them
-also check the residual angle and throw `LK::Error` for inputs that are not two
-closed disjoint curves (e.g. an open polyline).
+The function `evaluate` returns the linking number and an upper bound on the
+angular error in turns. Supply disjoint closed polygons or closed integer
+chains. The residual check can detect some invalid inputs, but cannot prove
+closure or disjointness. A successful call has `fraction < 0.5`.
 
 ```cpp
 int lk_value; double fraction;
@@ -178,6 +178,18 @@ lk.evaluate( 0, 1, lk_value, fraction );
 double err;
 double w = lk.writhe( 0, err );     // or lk.writhe_mt( 0, err )
 ```
+
+The public linking result and segment weights remain `int`. Internally,
+`BigAngle::getSigma()` returns a checked `std::int64_t` turn count. A linking
+number outside the public range raises `LK::Error`. Rebuild client code that
+uses `BigAngle` because its layout has changed. Binary doubling applies a
+weight in logarithmic time, including the most negative `int`. The bound
+still accounts for the multiplicity of each error.
+
+For a union of disjoint closed polygons, use `add_segment` to put their edges
+in one slot. Writhe uses one evaluation per unordered nonincident pair and
+identifies common vertices by exact coordinate equality. There is no need to
+insert zero-weight separators. Linking rejects shared endpoints across slots.
 
 Having loaded ``m`` curves it is possible to compute directly a matrix of
 linking numbers (computed in parallel) where ``Mij`` is the linking number of
@@ -284,8 +296,21 @@ target_link_libraries(myapp PRIVATE LinkingNumber::linking_number)
 ```
 
 or, as a subdirectory, `add_subdirectory(LinkingNumber)`.
-The library is compiled with ``-ffp-contract=off`` so that the floating point
-results (and the certified error bounds) do not depend on the compiler.
+
+### Numerical assumptions
+
+The bounds refer to the **stored coordinates**. They assume binary arithmetic
+with rounding to nearest, separate operations, and no harmful underflow or
+overflow. CMake disables fast math and contraction on GCC and Clang and uses
+strict floating-point arithmetic on MSVC. Use equivalent options when building
+directly. The estimator rounds outwards, including the denominator near the
+rejection threshold. Reduction order can change the bound.
+
+Writhe includes rounding of the final scalar result, assuming a nearest
+representation of π and absolute `atan2` error at most `8u` radians, where
+`u = std::numeric_limits<T>::epsilon()/2`. This is a math-library assumption.
+Linking uses `atan2` only for the final consistency check. See the
+[error analysis](doc_latex/main.tex) for the estimates and hypotheses.
 
 Documentation
 -------------

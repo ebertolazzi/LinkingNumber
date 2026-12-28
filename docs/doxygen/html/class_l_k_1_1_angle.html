@@ -555,21 +555,19 @@ class&#160;</td><td class="memItemRight"><b>BigAngle&lt; T &gt;</b></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_static_attribs_struct_l_k_1_1_constants"><td colspan="2">Static Public Attributes inherited from <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants&lt; T &gt;</a></td></tr>
-<tr class="memitem:a9c1c6cc71292ab7891f1f51a394cc605 pub_static_attribs_struct_l_k_1_1_constants" id="r_a9c1c6cc71292ab7891f1f51a394cc605"><td class="memItemLeft">
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi</b> = std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a9c1c6cc71292ab7891f1f51a394cc605 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">machine epsilon <span class="tt">std::numeric_limits&lt;T&gt;::epsilon()</span> <br /></td></tr>
-<tr class="memitem:a2accf2e727e91d8c526f488651731867 pub_static_attribs_struct_l_k_1_1_constants" id="r_a2accf2e727e91d8c526f488651731867"><td class="memItemLeft">
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_x</b> = T(57.515) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a2accf2e727e91d8c526f488651731867 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the x-coordinate, \( 57.515\,\epsilon \) <br /></td></tr>
-<tr class="memitem:a23766b1b7fe7f6d170f90905906dd21f pub_static_attribs_struct_l_k_1_1_constants" id="r_a23766b1b7fe7f6d170f90905906dd21f"><td class="memItemLeft">
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_y</b> = T(20.257) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a23766b1b7fe7f6d170f90905906dd21f pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the y-coordinate, \( 20.257\,\epsilon \) <br /></td></tr>
-<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e pub_static_attribs_struct_l_k_1_1_constants" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a></td></tr>
+<tr class="memitem:ab41a8c01a40dc5826d30f4cd1e0e4527 pub_static_attribs_struct_l_k_1_1_constants" id="r_ab41a8c01a40dc5826d30f4cd1e0e4527"><td class="memItemLeft">
+static constexpr T&#160;</td><td class="memItemRight"><b>u_round</b> = std::numeric_limits&lt;T&gt;::epsilon() / 2</td></tr>
+<tr class="memdesc:ab41a8c01a40dc5826d30f4cd1e0e4527 pub_static_attribs_struct_l_k_1_1_constants"><td class="mdescLeft">&#160;</td><td class="mdescRight">unit roundoff \( u = 2^{-p} \) (half of the machine epsilon) <br /></td></tr>
+<tr class="memitem:a8b747660994e45f9900a1fc4f2dc877e pub_static_attribs_struct_l_k_1_1_constants" id="r_a8b747660994e45f9900a1fc4f2dc877e"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a8b747660994e45f9900a1fc4f2dc877e">c_sum</a> = T(2829)/1000 + 4*<a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:a6fc0dd536a3000610ddba8cb5a8c7a36 pub_static_attribs_struct_l_k_1_1_constants" id="r_a6fc0dd536a3000610ddba8cb5a8c7a36"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a6fc0dd536a3000610ddba8cb5a8c7a36">tau_x</a> = (T(5003)/100 + 64*<a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:aae730384b3e4f1ebd7833670804c6d83 pub_static_attribs_struct_l_k_1_1_constants" id="r_aae730384b3e4f1ebd7833670804c6d83"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#aae730384b3e4f1ebd7833670804c6d83">tau_y</a> = (T(2235)/100 + 32*<a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="struct_l_k_1_1_constants.html#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:a0492b2f0ba9f82c1b784deceec1a6896 pub_static_attribs_struct_l_k_1_1_constants" id="r_a0492b2f0ba9f82c1b784deceec1a6896"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a0492b2f0ba9f82c1b784deceec1a6896">delta_p</a></td></tr>
+<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e pub_static_attribs_struct_l_k_1_1_constants" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="struct_l_k_1_1_constants.html#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a> = <a class="el" href="linking__number_8hh.html#a1060e5cb1937c533fd2e8f9609cecda3">detail::floor_half_pi_over_u</a>&lt;T&gt;()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;std::floating_point T&gt;<br />
 class LK::Angle&lt; T &gt;</div><p><a class="el" href="class_l_k_1_1_angle.html">Angle</a> subtended by a segment of a curve as seen from a segment of another one.</p>
-<p>The angle is stored as a vector \( (x,y) \) (a point on the plane, so that no <span class="tt">atan2</span> is needed), a quadrant sign <span class="tt">s</span>, an integer number of turns <span class="tt">sigma</span> and a bound <span class="tt">e</span> of the floating point error (in units of the machine epsilon). Angles are accumulated by <span class="tt"><a class="el" href="class_l_k_1_1_big_angle.html">BigAngle</a></span>. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
+<p>The angle is stored as a vector \( (x,y) \) (a point on the plane, so that no <span class="tt">atan2</span> is needed), a quadrant sign <span class="tt">s</span>, an integer number of turns <span class="tt">sigma</span> and a bound <span class="tt">e</span> of the floating point error (in units of the unit roundoff \( u \), see <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html">Constants</a></span>). Angles are accumulated by <span class="tt"><a class="el" href="class_l_k_1_1_big_angle.html">BigAngle</a></span>. </p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>floating point type </td></tr>
   </table>
@@ -606,17 +604,18 @@ template&lt;std::floating_point T&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Compute the angle of segment <span class="tt">Q1-Q2</span> seen from segment <span class="tt">P1-P2</span> and a rigorous bound of its floating point error.</p>
-<p>The angle is always obtained from the dot and cross products of the two end point vectors \( (x_1,y_1) \) and \( (x_2,y_2) \); it is not assumed null when \( y_1 \) and \( y_2 \) have the same sign (it can be \( O(1) \) when the end points of the segments nearly touch). In that case the configuration is certified only if both \( x_1 \) and \( x_2 \) exceed <span class="tt"><a class="el" href="struct_l_k_1_1_constants.html#a2accf2e727e91d8c526f488651731867" title="threshold on the x-coordinate,">u_epsi_x</a></span>, otherwise an error is thrown. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Compute the angle of segment <span class="tt">Q1-Q2</span> seen from segment <span class="tt">P1-P2</span> and a rigorous bound of its floating point error: procedure <span class="tt">buildAngle</span> of the paper (floating point version).</p>
+<p>The angle is always obtained from the dot and cross products of the two end point vectors \( (x_1,y_1) \) and \( (x_2,y_2) \) (it can be \( O(1) \) also when \( y_1 \) and \( y_2 \) have the same sign, i.e. when the end points of the segments nearly touch). The error bound encloses \( \varepsilon u \) from above, where  \( \varepsilon = 2.829 + \delta&#39;/\sqrt{R^2-(\delta&#39; u)^2}
+ + \delta&#39;/\sqrt{R&#39;^2-(\delta&#39; u)^2} \) (Lemma A.9). The configuration is certified only if \( (|y_1|&gt;\tau_y \ \text{or}\ x_1&gt;\tau_x) \) and \( (|y_2|&gt;\tau_y \ \text{or}\ x_2&gt;\tau_x) \) (the computed points keep away from the branch cut of <span class="tt">atan2</span>, Lemmas A.7 and A.8) and \( \min\{R,R&#39;\} &gt; \delta&#39; u \) with \( R=\mathrm{fl}(\sqrt{x_1^2+y_1^2}) \), \( R&#39;=\mathrm{fl}(\sqrt{x_2^2+y_2^2}) \); otherwise an error is thrown (the <span class="tt">FAIL</span> of the paper). </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">P1</td><td>first end point of the observing segment </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">P2</td><td>second end point of the observing segment </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">Q1</td><td>first end point of the observed segment </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">Q2</td><td>second end point of the observed segment </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">Q2</td><td>second end point of the observed segment</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="exception"><dt>Exceptions</dt><dd>
+<p>Shared end points are rejected. The writhe algorithm omits incident pairs before calling this routine. </p><dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></td><td>if a coordinate is not finite, if the segments are too close (probable intersection) or the angle is ambiguous </td></tr>
   </table>

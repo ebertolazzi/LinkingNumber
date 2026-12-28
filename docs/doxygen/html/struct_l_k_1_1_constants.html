@@ -536,21 +536,19 @@ Inheritance diagram for LK::Constants&lt; T &gt;:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
-<tr class="memitem:a9c1c6cc71292ab7891f1f51a394cc605" id="r_a9c1c6cc71292ab7891f1f51a394cc605"><td class="memItemLeft"><a id="a9c1c6cc71292ab7891f1f51a394cc605" name="a9c1c6cc71292ab7891f1f51a394cc605"></a>
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi</b> = std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a9c1c6cc71292ab7891f1f51a394cc605"><td class="mdescLeft">&#160;</td><td class="mdescRight">machine epsilon <span class="tt">std::numeric_limits&lt;T&gt;::epsilon()</span> <br /></td></tr>
-<tr class="memitem:a2accf2e727e91d8c526f488651731867" id="r_a2accf2e727e91d8c526f488651731867"><td class="memItemLeft"><a id="a2accf2e727e91d8c526f488651731867" name="a2accf2e727e91d8c526f488651731867"></a>
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_x</b> = T(57.515) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a2accf2e727e91d8c526f488651731867"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the x-coordinate, \( 57.515\,\epsilon \) <br /></td></tr>
-<tr class="memitem:a23766b1b7fe7f6d170f90905906dd21f" id="r_a23766b1b7fe7f6d170f90905906dd21f"><td class="memItemLeft"><a id="a23766b1b7fe7f6d170f90905906dd21f" name="a23766b1b7fe7f6d170f90905906dd21f"></a>
-static constexpr T&#160;</td><td class="memItemRight"><b>u_epsi_y</b> = T(20.257) * std::numeric_limits&lt;T&gt;::epsilon()</td></tr>
-<tr class="memdesc:a23766b1b7fe7f6d170f90905906dd21f"><td class="mdescLeft">&#160;</td><td class="mdescRight">threshold on the y-coordinate, \( 20.257\,\epsilon \) <br /></td></tr>
-<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a></td></tr>
+<tr class="memitem:ab41a8c01a40dc5826d30f4cd1e0e4527" id="r_ab41a8c01a40dc5826d30f4cd1e0e4527"><td class="memItemLeft"><a id="ab41a8c01a40dc5826d30f4cd1e0e4527" name="ab41a8c01a40dc5826d30f4cd1e0e4527"></a>
+static constexpr T&#160;</td><td class="memItemRight"><b>u_round</b> = std::numeric_limits&lt;T&gt;::epsilon() / 2</td></tr>
+<tr class="memdesc:ab41a8c01a40dc5826d30f4cd1e0e4527"><td class="mdescLeft">&#160;</td><td class="mdescRight">unit roundoff \( u = 2^{-p} \) (half of the machine epsilon) <br /></td></tr>
+<tr class="memitem:a8b747660994e45f9900a1fc4f2dc877e" id="r_a8b747660994e45f9900a1fc4f2dc877e"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="#a8b747660994e45f9900a1fc4f2dc877e">c_sum</a> = T(2829)/1000 + 4*<a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:a6fc0dd536a3000610ddba8cb5a8c7a36" id="r_a6fc0dd536a3000610ddba8cb5a8c7a36"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="#a6fc0dd536a3000610ddba8cb5a8c7a36">tau_x</a> = (T(5003)/100 + 64*<a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:aae730384b3e4f1ebd7833670804c6d83" id="r_aae730384b3e4f1ebd7833670804c6d83"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="#aae730384b3e4f1ebd7833670804c6d83">tau_y</a> = (T(2235)/100 + 32*<a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td></tr>
+<tr class="memitem:a0492b2f0ba9f82c1b784deceec1a6896" id="r_a0492b2f0ba9f82c1b784deceec1a6896"><td class="memItemLeft">static constexpr T&#160;</td><td class="memItemRight"><a class="el" href="#a0492b2f0ba9f82c1b784deceec1a6896">delta_p</a></td></tr>
+<tr class="memitem:a1cd4b253b1d96a18be99234d1b15f66e" id="r_a1cd4b253b1d96a18be99234d1b15f66e"><td class="memItemLeft">static constexpr std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#a1cd4b253b1d96a18be99234d1b15f66e">I_max</a> = <a class="el" href="linking__number_8hh.html#a1060e5cb1937c533fd2e8f9609cecda3">detail::floor_half_pi_over_u</a>&lt;T&gt;()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;std::floating_point T&gt;<br />
-struct LK::Constants&lt; T &gt;</div><p><a class="el" href="struct_l_k_1_1_constants.html">Constants</a> used in the error certification.</p>
-<dl class="section user"><dt>Units of the tolerances</dt><dd>All tolerances are expressed in units of \( \epsilon = \) <span class="tt">std::numeric_limits&lt;T&gt;::epsilon()</span> \( = 2u \), where \( u \) is the unit roundoff. The error analysis of the paper (Appendix A) is carried out in units of \( u \): a-posteriori bound \( 54.80\,u \), thresholds \( 50.03\,u \) and \( 22.35\,u \), error of the triple sum \( 2.829\,u \). Using \( \epsilon \) in place of \( u \) gives a safety margin of about a factor 2 with respect to that analysis. The constants below are not modified by this convention. </dd></dl>
+struct LK::Constants&lt; T &gt;</div><p><a class="el" href="struct_l_k_1_1_constants.html">Constants</a> used in the error certification, those of the paper (E. Bertolazzi, R. Ghiloni, R. Specogna, arXiv:1912.13121, Appendix A and procedures <span class="tt">buildAngle</span>, <span class="tt">link</span>, <span class="tt">writhe</span>).</p>
+<dl class="section user"><dt>Units of the tolerances</dt><dd>All the error quantities of the code are expressed, as in the paper, in units of the unit roundoff \( u = \) <span class="tt">std::numeric_limits&lt;T&gt;::epsilon()/2</span> \( = 2^{-p} \) of the floating point type <span class="tt">T</span> ( \( u=2^{-53} \) for <span class="tt">double</span>, \( 2^{-24} \) for <span class="tt">float</span>). A bound \( c\,u \) is stored as the number \( c \); the error bound returned by <span class="tt"><a class="el" href="class_l_k_1_1_big_angle.html#a3776d6fe08556fcf12eaac4db7da6890">BigAngle::getError()</a></span> encloses \( (I+R)\,u \) from above. The analysis of the paper holds when the norms are evaluated as \( \mathrm{fl}(\sqrt{\mathrm{fl}(a^2+b^2+c^2)}) \) (Lemma A.5, <span class="tt"><a class="el" href="linking__number_8hh.html#a1dee42b00e7e6c01c37b60ab83ee63bc">norm3</a></span> and <span class="tt"><a class="el" href="linking__number_8hh.html#a6907a36373959d3bbfb222792d185529">detail::normalize3</a></span>) and without fused multiply-add contraction (the library is built with <span class="tt">-ffp-contract=off</span>). </dd></dl>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>floating point type </td></tr>
@@ -558,6 +556,60 @@ struct LK::Constants&lt; T &gt;</div><p><a class="el" href="struct_l_k_1_1_const
   </dd>
 </dl>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a8b747660994e45f9900a1fc4f2dc877e" name="a8b747660994e45f9900a1fc4f2dc877e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b747660994e45f9900a1fc4f2dc877e">&#9670;&#160;</a></span>c_sum</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants</a>&lt; T &gt;::c_sum = T(2829)/1000 + 4*<a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>error of the sum of two angle triples, \( 2.829\,u \) (Lemma A.4); rounded outwards </p>
+
+</div>
+</div>
+<a id="a0492b2f0ba9f82c1b784deceec1a6896" name="a0492b2f0ba9f82c1b784deceec1a6896"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0492b2f0ba9f82c1b784deceec1a6896">&#9670;&#160;</a></span>delta_p</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants</a>&lt; T &gt;::delta_p</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= (T(548)/10 + 64*<a class="code hl_variable" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>)</div>
+<div class="line">* ( (1 + (T(2001)/1000 + 4*<a class="code hl_variable" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>)*<a class="code hl_variable" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) + 2*<a class="code hl_variable" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a> )</div>
+<div class="line">+ 64*<a class="code hl_variable" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></div>
+<div class="ttc" id="astruct_l_k_1_1_constants_html_ab41a8c01a40dc5826d30f4cd1e0e4527"><div class="ttname"><a href="#ab41a8c01a40dc5826d30f4cd1e0e4527">LK::Constants::u_round</a></div><div class="ttdeci">static constexpr T u_round</div><div class="ttdoc">unit roundoff  (half of the machine epsilon)</div><div class="ttdef"><b>Definition</b> linking_number.hh:236</div></div>
+</div><!-- fragment --><p>\( \delta&#39; = 54.80\,(1+2.001\,u) \) (Lemma A.9), the radius of the neighbourhood of \( (x_i,y_i) \) in units of \( u \); <span class="tt">buildAngle</span> requires \( \min\{R,R&#39;\} &gt; \delta&#39; u \) </p>
+
+</div>
+</div>
 <a id="a1cd4b253b1d96a18be99234d1b15f66e" name="a1cd4b253b1d96a18be99234d1b15f66e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1cd4b253b1d96a18be99234d1b15f66e">&#9670;&#160;</a></span>I_max</h2>
 
@@ -570,7 +622,7 @@ template&lt;std::floating_point T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::uint64_t <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants</a>&lt; T &gt;::I_max</td>
+          <td class="memname">std::uint64_t <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants</a>&lt; T &gt;::I_max = <a class="el" href="linking__number_8hh.html#a1060e5cb1937c533fd2e8f9609cecda3">detail::floor_half_pi_over_u</a>&lt;T&gt;()</td>
         </tr>
       </table>
   </td>
@@ -579,10 +631,57 @@ template&lt;std::floating_point T&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">                                   =</div>
-<div class="line"><a class="code hl_function" href="linking__number_8hh.html#aa21d5a0e522f35cd0747df2a584335cf">detail::to_u64_saturated</a>( T(1.570796327) / std::numeric_limits&lt;T&gt;::epsilon() )</div>
-<div class="ttc" id="alinking__number_8hh_html_aa21d5a0e522f35cd0747df2a584335cf"><div class="ttname"><a href="linking__number_8hh.html#aa21d5a0e522f35cd0747df2a584335cf">LK::detail::to_u64_saturated</a></div><div class="ttdeci">constexpr std::uint64_t to_u64_saturated(T v) noexcept</div><div class="ttdef"><b>Definition</b> linking_number.hh:98</div></div>
-</div><!-- fragment --><p>maximum value of the integer part of the error, \( 1.570796327/\epsilon \) (saturated to the <span class="tt">std::uint64_t</span> range) </p>
+<p>maximum value of the integer part of the accumulated error, \( I_{\max} = \lfloor \pi/(2u) \rfloor \) (procedure <span class="tt">link</span>): the computation is certified only while \( I &lt; I_{\max} \), i.e. while the error bound is smaller than \( \pi/2 \) (saturated to the <span class="tt">std::uint64_t</span> range) </p>
+
+</div>
+</div>
+<a id="a6fc0dd536a3000610ddba8cb5a8c7a36" name="a6fc0dd536a3000610ddba8cb5a8c7a36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fc0dd536a3000610ddba8cb5a8c7a36">&#9670;&#160;</a></span>tau_x</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants</a>&lt; T &gt;::tau_x = (T(5003)/100 + 64*<a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>threshold \( \tau_x = 50.03\,u \) on the x-coordinate (Lemma A.7, branch cut guard of <span class="tt">buildAngle</span>) </p>
+
+</div>
+</div>
+<a id="aae730384b3e4f1ebd7833670804c6d83" name="aae730384b3e4f1ebd7833670804c6d83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae730384b3e4f1ebd7833670804c6d83">&#9670;&#160;</a></span>tau_y</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;std::floating_point T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T <a class="el" href="struct_l_k_1_1_constants.html">LK::Constants</a>&lt; T &gt;::tau_y = (T(2235)/100 + 32*<a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a>) * <a class="el" href="#ab41a8c01a40dc5826d30f4cd1e0e4527">u_round</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>threshold \( \tau_y = 22.35\,u \) on the y-coordinate (Lemma A.8, branch cut guard of <span class="tt">buildAngle</span>) </p>
 
 </div>
 </div>

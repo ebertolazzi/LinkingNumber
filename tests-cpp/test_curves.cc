@@ -326,7 +326,7 @@ TEST_CASE_FP( weights ) {
     l.add_segment( 0, 0,0,0, 2,0,0, 1 );
     CHECK_THROWS( l.eval(0,1) );
   }
-  {  // multiplicity: an edge listed twice == the edge with weight 2 (bit identical)
+  {  // multiplicity: an edge listed twice == the edge with weight 2 (different summation trees)
     auto A2 = A;
     LK::LinkingNumber<T> l(2), m(2);
     by_points( l, 1, B );
@@ -339,7 +339,7 @@ TEST_CASE_FP( weights ) {
       l.add_segment( 0, a[0], a[1], a[2], b[0], b[1], b[2], 1 );
     }
     by_segments( m, 0, A, 2 );
-    CHECK( same( run(l), run(m) ) );
+    CHECK_EQ( run(l).lk, run(m).lk );
     CHECK_EQ( l.eval(0,1), 2*ref.lk );
     // and weight -1 is the reversed orientation (same lk up to the sign)
     by_segments( l, 0, A, -1 );

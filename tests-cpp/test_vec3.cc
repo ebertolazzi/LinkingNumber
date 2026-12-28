@@ -8,6 +8,7 @@
 #include <limits>
 #include <list>
 #include <map>
+#include <numbers>
 #include <span>
 #include <type_traits>
 #include <vector>
@@ -55,7 +56,7 @@ namespace {
   static_assert( std::is_default_constructible_v<LK::BigAngle<float>> );
   static_assert( std::is_base_of_v<LK::Constants<double>,LK::Angle<double>> );
   static_assert( std::is_same_v<LK::Angle<float>::real_type,float> );
-  static_assert( std::is_same_v<LK::BigAngle<long double>::int_type,int> );
+  static_assert( std::is_same_v<LK::BigAngle<long double>::int_type,std::int64_t> );
   static_assert( std::is_same_v<LK::LinkingNumber<double>::real_type,double> );
   static_assert( noexcept( LK::norm3( std::declval<LK::Vec3<double> const &>() ) ) );
   static_assert( noexcept( LK::dot3 ( std::declval<LK::Vec3<float>  const &>(), std::declval<LK::Vec3<float> const &>() ) ) );
@@ -68,10 +69,15 @@ namespace {
   static_assert( LK::cross(ex,ex) == LK::Vec3<double>{0,0,0} );
 
   // ---- Constants -------------------------------------------------------------------
-  static_assert( LK::Constants<float>::u_epsi == std::numeric_limits<float>::epsilon() );
-  static_assert( LK::Constants<long double>::u_epsi_y == 20.257L*std::numeric_limits<long double>::epsilon() );
-  static_assert( LK::Constants<float>::I_max  == LK::detail::to_u64_saturated( 1.570796327f/std::numeric_limits<float>::epsilon() ) );
-  static_assert( LK::Constants<double>::I_max == LK::detail::to_u64_saturated( 1.570796327/std::numeric_limits<double>::epsilon() ) );
+  static_assert( LK::Constants<float>::u_round == std::numeric_limits<float>::epsilon()/2 );
+  static_assert( LK::Constants<long double>::tau_y >= 22.35L*(std::numeric_limits<long double>::epsilon()/2) );
+  // I_max = floor(pi/(2u)) = floor(pi*2^(p-1)) (exact values)
+  static_assert( LK::Constants<float>::I_max  == 26353589ULL );             // p = 24
+  static_assert( LK::Constants<double>::I_max == 14148475504056880ULL );    // p = 53
+  static_assert( LK::detail::floor_half_pi_over_u<long double>() ==
+                 ( std::numeric_limits<long double>::digits == 53
+                     ? 14148475504056880ULL
+                     : std::numeric_limits<std::uint64_t>::max() ) );
 
   template <typename T> using V3 = LK::Vec3<T>;
   // (function call syntax: commas of a braced list would split macro arguments)
@@ -81,15 +87,30 @@ namespace {
 
 TEST_CASE_FP( constants ) {
   using C = LK::Constants<T>;
-  T const eps = std::numeric_limits<T>::epsilon();
-  CHECK_EQ( C::u_epsi, eps );
-  CHECK_EQ( C::u_epsi_x, T(57.515)*eps );
-  CHECK_EQ( C::u_epsi_y, T(20.257)*eps );
-  CHECK( C::u_epsi_x > C::u_epsi_y && C::u_epsi_y > C::u_epsi );
-  // I_max*eps ~ pi/2: the number of rounding errors that can be accumulated
+  // constants of the paper, in units of the unit roundoff u = eps/2
+  T const u = std::numeric_limits<T>::epsilon()/2;
+  CHECK_EQ( C::u_round, u );
+  CHECK( C::tau_x >= (T(5003)/100)*u );           // Lemma A.7, rounded outward
+  CHECK( C::tau_y >= (T(2235)/100)*u );           // Lemma A.8, rounded outward
+  CHECK( C::c_sum >= (T(2829)/1000) );             // Lemma A.4, rounded outward
+  CHECK( C::delta_p >= (T(548)/10)*( T(1) + (T(2001)/1000)*u ) ); // Lemma A.9
+  CHECK( C::tau_x - (T(5003)/100)*u <= T(64)*u*u );
+  CHECK( C::tau_y - (T(2235)/100)*u <= T(32)*u*u );
+  CHECK( C::c_sum - (T(2829)/1000) <= T(4)*u );
+  CHECK( C::tau_x > C::tau_y && C::tau_y > C::u_round );
+  CHECK( C::delta_p > (T(548)/10) );
+  // sqrt(tau_x^2+tau_y^2) <= 54.80 u (Lemma A.9)
+  CHECK( 50.03L*50.03L + 22.35L*22.35L < 54.80L*54.80L );
+  // I_max*u ~ pi/2 from below: the number of rounding errors that can be accumulated
   CHECK( C::I_max > 1000 );
-  CHECK( C::I_max < std::numeric_limits<std::uint64_t>::max() );    // not saturated
-  CHECK_NEAR( static_cast<long double>(C::I_max)*eps, 1.570796327L, 1e-6L );
+  if constexpr ( std::numeric_limits<T>::digits < 64 ) {      // otherwise saturated
+    CHECK( C::I_max < std::numeric_limits<std::uint64_t>::max() );
+    CHECK( static_cast<long double>(C::I_max)*u <= std::numbers::pi_v<long double>/2 + 1e-12L );
+    CHECK( static_cast<long double>(C::I_max+1)*u > std::numbers::pi_v<long double>/2 - 1e-12L );
+    CHECK_NEAR( static_cast<long double>(C::I_max)*u, std::numbers::pi_v<long double>/2, 1e-6L );
+  } else {
+    CHECK_EQ( C::I_max, std::numeric_limits<std::uint64_t>::max() );
+  }
 }
 
 TEST_CASE( constants_precision_ordering ) {
@@ -145,9 +166,56 @@ TEST_CASE_FP( norm3 ) {
   CHECK( LK::norm3( v3<T>(den,0,0) ) == den );
   // non finite
   CHECK( std::isinf( LK::norm3( v3<T>(std::numeric_limits<T>::infinity(),0,0) ) ) );
-  CHECK( std::isinf( LK::norm3( v3<T>(std::numeric_limits<T>::quiet_NaN(),
-                                      std::numeric_limits<T>::infinity(),0) ) ) );   // hypot(inf,NaN)=inf
+  CHECK( std::isnan( LK::norm3( v3<T>(std::numeric_limits<T>::quiet_NaN(),
+                                      std::numeric_limits<T>::infinity(),0) ) ) );
   CHECK( std::isnan( LK::norm3( v3<T>(std::numeric_limits<T>::quiet_NaN(),1,1) ) ) );
+}
+
+// The norm is the one analysed in the paper (Lemma A.5, Corollary A.2):
+// fl(sqrt(fl(a^2+b^2+c^2))); the power of 2 scaling used outside the safe range
+// does not change the rounding.  The test TU is not compiled with
+// -ffp-contract=off (the library is), so a fused multiply-add can change the
+// last bit: the comparisons below allow 2 ulp instead of equality.
+TEST_CASE_FP( norm3_is_the_paper_formula ) {
+  T const u = LK::Constants<T>::u_round;
+  T const lo = std::sqrt( std::numeric_limits<T>::min() / std::numeric_limits<T>::epsilon() );
+  std::uint64_t st = 12345;
+  auto rnd = [&]() { st = st*6364136223846793005ULL + 1442695040888963407ULL; return T( double(st>>11)/double(1ULL<<53) - 0.5 ); };
+  for ( int k = 0; k < 2000; ++k ) {
+    V3<T> const v{ rnd(), rnd()*T(8), rnd()*T(0.01) };
+    volatile T a2 = v[0]*v[0], b2 = v[1]*v[1], c2 = v[2]*v[2];      // plain operations
+    volatile T s  = a2 + b2; s = s + c2;
+    T const paper = std::sqrt( s );
+    CHECK_NEAR( LK::norm3( v ), paper, 4*u*paper );
+    // power of 2 scalings are exact, also across the overflow / underflow range
+    for ( int e : { -40, 40 } ) {
+      V3<T> w{ std::ldexp(v[0],e), std::ldexp(v[1],e), std::ldexp(v[2],e) };
+      if ( std::abs(w[0]) > lo && std::abs(w[2]) > lo )
+        CHECK_NEAR( LK::norm3( w ), std::ldexp( paper, e ), 4*u*std::ldexp( paper, e ) );
+    }
+    // normalisation: components a_i/d, unit norm within a few u (Lemma A.5)
+    V3<T> n = v;
+    LK::detail::normalize3( n );
+    for ( std::size_t i = 0; i < 3; ++i ) CHECK_NEAR( n[i], v[i]/paper, 8*u*std::abs(v[i]/paper) );
+    CHECK_NEAR( LK::norm3( n ), 1, 8*u );
+  }
+  // far outside the range of the plain formula (squares overflow / underflow)
+  {
+    int const e = std::numeric_limits<T>::max_exponent - 4;
+    V3<T> n{ std::ldexp(T(1),e), std::ldexp(T(-1),e), std::ldexp(T(0.5),e) };
+    LK::detail::normalize3( n );
+    CHECK_NEAR( n[0], T(1)/T(1.5), 4*u );                       // sqrt(1+1+1/4) = 3/2
+    CHECK_NEAR( n[1], -T(1)/T(1.5), 4*u );
+    CHECK_NEAR( n[2], T(0.5)/T(1.5), 4*u );
+    V3<T> m{ std::ldexp(T(1),std::numeric_limits<T>::min_exponent+2), 0, 0 };
+    LK::detail::normalize3( m );
+    CHECK_EQ( m[0], T(1) );
+    CHECK_EQ( m[1], T(0) );
+  }
+  // the null vector is left untouched
+  V3<T> z{ 0, 0, 0 };
+  LK::detail::normalize3( z );
+  CHECK_EQ( z[0]+z[1]+z[2], T(0) );
 }
 
 TEST_CASE_FP( dot3 ) {

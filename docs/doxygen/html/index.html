@@ -555,7 +555,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="ttc" id="alinking__number_8hh_html"><div class="ttname"><a href="linking__number_8hh.html">linking_number.hh</a></div><div class="ttdoc">Certified linking number and writhe of closed polygonal curves.</div></div>
 </div><!-- fragment --><p>and create the manager (<span class="tt">float</span>, <span class="tt">double</span>, <span class="tt">long double</span> are supported), giving the number of curves it can store:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_l_k_1_1_linking_number.html">LK::LinkingNumber&lt;double&gt;</a> lk( 2 );</div>
-<div class="ttc" id="aclass_l_k_1_1_linking_number_html"><div class="ttname"><a href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a></div><div class="ttdef"><b>Definition</b> linking_number.hh:442</div></div>
+<div class="ttc" id="aclass_l_k_1_1_linking_number_html"><div class="ttname"><a href="class_l_k_1_1_linking_number.html">LK::LinkingNumber</a></div><div class="ttdef"><b>Definition</b> linking_number.hh:581</div></div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
 Loading curves</h1>
 <p>Point by point:</p>
@@ -570,14 +570,15 @@ Loading curves</h1>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 Linking number and writhe</h1>
 <div class="fragment"><div class="line"><span class="keywordtype">int</span> L = lk.eval( 0, 1 );          <span class="comment">// throws LK::Error if not certified</span></div>
-<div class="line"><span class="keywordtype">int</span> L = lk.eval_mt( 0, 1 );       <span class="comment">// multi-threaded</span></div>
+<div class="line">L = lk.eval_mt( 0, 1 );           <span class="comment">// multi-threaded</span></div>
 <div class="line"> </div>
-<div class="line"><span class="keywordtype">int</span> L; <span class="keywordtype">double</span> fraction;</div>
+<div class="line"><span class="keywordtype">double</span> fraction;</div>
 <div class="line">lk.evaluate( 0, 1, L, fraction ); <span class="comment">// certified when fraction &lt; 0.5</span></div>
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">double</span> err;</div>
 <div class="line"><span class="keywordtype">double</span> W = lk.writhe( 0, err );</div>
-</div><!-- fragment --><p>With many curves stored, <span class="tt">evals</span> fills a matrix of linking numbers (Fortran ordering, <span class="tt">mat[i+ni*j]</span>), computed in parallel. A curve cannot be linked with itself: <span class="tt">eval</span>, <span class="tt">eval_mt</span>, <span class="tt">evaluate</span> and <span class="tt">evals</span> throw <a class="el" href="class_l_k_1_1_error.html">LK::Error</a> when a curve is asked against itself (<span class="tt">i == j</span>; the self linking is the <span class="tt">writhe</span>). All of them also check the residual angle and refuse inputs that are not closed curves. Every failure is reported by an exception of type <a class="el" href="class_l_k_1_1_error.html">LK::Error</a>. </p>
+</div><!-- fragment --><p>With many curves stored, <span class="tt">evals</span> fills a matrix of linking numbers (Fortran ordering, <span class="tt">mat[i+ni*j]</span>), computed in parallel. Linking requires disjoint closed chains in distinct slots. The final residual check detects some violations of these conditions. A shared vertex across slots raises <span class="tt"><a class="el" href="class_l_k_1_1_error.html">LK::Error</a></span>, as does a result outside the public <span class="tt">int</span> range. The internal turn count uses <span class="tt">std::int64_t</span>. Recompile code that uses <span class="tt">BigAngle</span> after this change.</p>
+<p>To calculate writhe for several disjoint closed components, use <span class="tt">add_segment</span> to store their edges in one slot. Exact equality of endpoint coordinates defines incidence, independent of edge order. No separator is needed. Each unordered nonincident pair is evaluated once. Positive and negative integer weights use binary doubling and addition. </p>
 </div></div><!-- PageDoc -->
 
 </div><!-- contents -->

@@ -525,8 +525,11 @@ find_package</label><div class="sd-tab-content docutils">
 </div>
 <p>CMake options: <code class="docutils literal notranslate"><span class="pre">LK_BUILD_TESTS</span></code>, <code class="docutils literal notranslate"><span class="pre">LK_BUILD_MATLAB</span></code>, <code class="docutils literal notranslate"><span class="pre">LK_INSTALL</span></code>,
 <code class="docutils literal notranslate"><span class="pre">LK_WARNINGS_AS_ERRORS</span></code>, <code class="docutils literal notranslate"><span class="pre">LK_SANITIZE=&quot;address,undefined&quot;</span></code>. The library is
-compiled with <code class="docutils literal notranslate"><span class="pre">-ffp-contract=off</span></code>, so the results and the certified error
-bounds do not depend on the compiler.</p>
+compiled without reassociation or fused multiply-add contraction. Error
+bounds apply to stored binary coordinates with rounding to nearest and
+without harmful overflow or underflow. The writhe estimate includes scalar
+reconstruction assuming nearest π and absolute <code class="docutils literal notranslate"><span class="pre">atan2</span></code> error at most <span class="math notranslate nohighlight">\(8u\)</span>
+radians, where <span class="math notranslate nohighlight">\(u\)</span> is the unit roundoff.</p>
 </section>
 <section id="first-example-in-c">
 <h2>First example in C++<a class="headerlink" href="#first-example-in-c" title="Link to this heading">#</a></h2>

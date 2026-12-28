@@ -6,8 +6,7 @@
 //   * invariant under rigid motions and scaling,
 //   * 4 Wr when every edge has weight 2 (bilinear in the edge weights),
 //   * additive on disjoint closed pieces: Wr(A u B) = Wr(A) + Wr(B) + 2 Lk(A,B)
-// (for the last one the two polygons are stored in one curve, separated by a
-// weight 0 edge so that the "skip adjacent edges" rule does not drop a pair).
+// (for the last one the two polygons are stored consecutively in one curve).
 #include "linking_number.hh"
 #include "check.hh"
 #include "fixtures.hh"
@@ -197,7 +196,6 @@ TEST_CASE_FP( writhe_of_two_pieces_is_sum_plus_twice_the_linking_number ) {
         V3<T> const & u = (*p)[i], & v = (*p)[(i+1)%p->size()];
         l.add_segment( 2, u[0], u[1], u[2], v[0], v[1], v[2], 1 );
       }
-      if ( p == &c.a ) l.add_segment( 2, 0,0,0, 0,0,0, 0 );          // separator
     }
     T ea, eb, eab, eabm;
     T const wa  = l.writhe( 0, ea );
@@ -207,7 +205,45 @@ TEST_CASE_FP( writhe_of_two_pieces_is_sum_plus_twice_the_linking_number ) {
     l.set_num_threads( 5 );
     T const wabm = l.writhe_mt( 2, eabm );
     CHECK_NEAR( wabm, wab, LD(eab)+LD(eabm) );
+
+    // Segment storage order does not define geometric adjacency. Reorder the
+    // components and repeat without a zero-weight separator.
+    l.reset( 2 );
+    for ( auto const * p : { &c.b, &c.a } )
+      for ( std::size_t i = 0; i < p->size(); ++i ) {
+        V3<T> const & u = (*p)[i], & v = (*p)[(i+1)%p->size()];
+        l.add_segment( 2, u[0], u[1], u[2], v[0], v[1], v[2], 1 );
+      }
+    T er;
+    T const wr = l.writhe( 2, er );
+    CHECK_NEAR( wr, LD(wa)+LD(wb)+2*c.lk, LD(ea)+LD(eb)+LD(er) );
+    l.set_num_threads( 5 );
+    T erm;
+    T const wrm = l.writhe_mt( 2, erm );
+    CHECK_NEAR( wrm, LD(wa)+LD(wb)+2*c.lk, LD(ea)+LD(eb)+LD(erm) );
   }
+}
+
+TEST_CASE_FP( interleaved_weighted_hopf_components ) {
+  // Both components are planar. With weights -3 and 5 the only contribution
+  // is 2*(-3)*5*Lk(A,B) = 30. No two consecutive stored edges are incident.
+  auto const a = fx::ring<T>( 0, 0, 0, 1, Plane::XY, 16 );
+  auto const b = fx::ring<T>( 1, 0, 0, 1, Plane::XZ, 16 );
+  LK::LinkingNumber<T> l(1);
+  for ( std::size_t i = 0; i < a.size(); ++i ) {
+    for ( auto const * p : { &a, &b } ) {
+      auto const & x = (*p)[i];
+      auto const & y = (*p)[(i+1)%p->size()];
+      l.add_segment( 0, x[0],x[1],x[2], y[0],y[1],y[2], p == &a ? -3 : 5 );
+    }
+  }
+  T e;
+  T const w = l.writhe( 0, e );
+  CHECK_NEAR( w, 30, e );
+  CHECK( e >= 16*LK::Constants<T>::u_round*16 && e < T(0.1) );
+  l.set_num_threads(3);
+  T const wm = l.writhe_mt( 0, e );
+  CHECK_NEAR( wm, 30, e );
 }
 
 TEST_CASE_FP( writhe_error_paths ) {

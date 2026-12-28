@@ -577,4 +577,46 @@ TEST_CASE_FP( open_curve_is_refused ) {
   CHECK_EQ( l.lk_computed(), c0 );                 // refused results are not counted
 }
 
+TEST_CASE_FP( weighted_linking_result_out_of_int_range ) {
+  if constexpr ( std::numeric_limits<T>::digits < 53 ) return;
+  LK::LinkingNumber<T> l(2);
+  l.set_num_threads(3);
+  auto load = [&]( unsigned slot, Poly<T> const & points, int weight ) {
+    l.reset(slot);
+    for ( std::size_t i = 0; i < points.size(); ++i ) {
+      auto const & p = points[i];
+      auto const & q = points[(i+1)%points.size()];
+      l.add_segment( slot, p[0],p[1],p[2], q[0],q[1],q[2], weight );
+    }
+  };
+  auto const a = hopfA<T>(8), b = hopfB<T>(8);
+  int const lo = std::numeric_limits<int>::min();
+  for ( int weight : { 50000, -50000, lo } ) {
+    load( 0, a, weight );
+    load( 1, b, weight == lo ? 1 : 50000 );
+    int lk = 0;
+    T err = 0;
+    unsigned const rows[]{0}, cols[]{1};
+    CHECK_THROWS_WITH( l.evaluate(0,1,lk,err), "range" );
+    CHECK_THROWS_WITH( l.eval(0,1), "range" );
+    CHECK_THROWS_WITH( l.eval_mt(0,1), "range" );
+    CHECK_THROWS_WITH( l.evals(rows,1,cols,1,&lk), "range" );
+  }
+  CHECK_EQ( l.lk_computed(), 0u );
+  load( 1, b, -1 );
+  CHECK_EQ( l.eval(0,1), lo );
+  CHECK_EQ( l.eval_mt(1,0), lo );
+  load( 0, a, std::numeric_limits<int>::max() );
+  CHECK_EQ( l.eval(0,1), std::numeric_limits<int>::max() );
+}
+
+TEST_CASE_FP( coincident_vertices_in_distinct_slots ) {
+  LK::LinkingNumber<T> l(2);
+  l.set_num_threads(2);
+  fx::load( l, 0, hopfA<T>(8) );
+  fx::load( l, 1, hopfA<T>(8) );
+  CHECK_THROWS( l.eval(0,1) );
+  CHECK_THROWS( l.eval_mt(0,1) );
+}
+
 LKT_MAIN( "test_lk" )

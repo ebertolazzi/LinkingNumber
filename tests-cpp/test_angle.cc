@@ -104,7 +104,7 @@ TEST_CASE_FP( bigangle_init_resets ) {
 // of segments:  getFraction() = L_pair  (the full linking number is the sum of them)
 TEST_CASE_FP( angle_build_matches_gauss_integral ) {
   lktest::Lcg rng(2024);
-  T const eps = std::numeric_limits<T>::epsilon();
+  T const u = LK::Constants<T>::u_round;            // unit roundoff, the unit of the error bounds
   int const npairs = std::is_same_v<T,float> ? 60 : 120;
   for ( int k = 0; k < npairs; ++k ) {
     SegPair<T> s = random_pair<T>( rng );
@@ -117,8 +117,8 @@ TEST_CASE_FP( angle_build_matches_gauss_integral ) {
     // |getFraction - ref| <= certified error + quadrature error (~1e-9 here)
     CHECK_NEAR( b.getFraction(), ref, err + 1e-8L );
     CHECK_NEAR( b.getAngle(), 2*pi*ref, LD(b.getError()) + 1e-7L );
-    CHECK( b.getError() > 2.8*eps );            // at least c1 = 2.829 units
-    CHECK( b.getError() < 1e4*eps );            // separated segments: bounded
+    CHECK( b.getError() > 2.8*u );              // at least c1 = 2.829 units
+    CHECK( b.getError() < 1e4*u );              // separated segments: bounded
     CHECK_EQ( b.getSigma(), 0 );                // |angle| < pi for a single pair
     // a -= gives the opposite
     LK::BigAngle<T> m;
@@ -176,9 +176,9 @@ TEST_CASE_FP( bigangle_error_is_monotone ) {
     CHECK( acc.getError() >= prev );
     prev = acc.getError();
   }
-  // each operation adds at least c1 = 2.829 units of eps
-  CHECK( LD(prev) >= 200*2.829L*std::numeric_limits<T>::epsilon()*(1-1e-3L) );
-  CHECK( LD(prev) <= 200*1e4L*std::numeric_limits<T>::epsilon() );
+  // each operation adds at least c1 = 2.829 units of u
+  CHECK( LD(prev) >= 200*2.829L*LK::Constants<T>::u_round*(1-1e-3L) );
+  CHECK( LD(prev) <= 200*1e4L*LK::Constants<T>::u_round );
 }
 
 TEST_CASE_FP( bigangle_addition_commutes_and_associates ) {
@@ -217,7 +217,7 @@ TEST_CASE_FP( bigangle_addition_commutes_and_associates ) {
     CHECK_NEAR( z1.getAngle(), h1.getAngle(), z1.getError() + h1.getError() );
     CHECK_NEAR( z1.getAngle(), -z2.getAngle(), z1.getError() + z2.getError() );
     // error of a sum is at least the sum of the errors
-    CHECK( LD(joined.getError()) >= LD(h1.getError()) + LD(h2.getError()) - 4*LD(std::numeric_limits<T>::epsilon()) );
+    CHECK( LD(joined.getError()) >= LD(h1.getError()) + LD(h2.getError()) - 4*LD(LK::Constants<T>::u_round) );
   }
 }
 
@@ -239,8 +239,8 @@ TEST_CASE_FP( bigangle_accumulates_linking_number ) {
   CHECK_NOTHROW( flat.checkSigma() );
   CHECK_NOTHROW( rows.checkSigma() );
   // error budget: n^2 pairs, each contributes at least c1 and a bounded amount
-  LD const eps = std::numeric_limits<T>::epsilon();
-  CHECK( LD(flat.getError()) >= LD(n)*n*2.829L*eps*(1-1e-3L) );
+  LD const u = LK::Constants<T>::u_round;
+  CHECK( LD(flat.getError()) >= LD(n)*n*2.829L*u*(1-1e-3L) );
   CHECK( LD(flat.getError()) < 1 );              // certified: far below one turn
   // subtracting everything back with BigAngle -= BigAngle
   LK::BigAngle<T> z = rows;
@@ -310,15 +310,9 @@ TEST_CASE_FP( angle_build_errors ) {
   // coplanar crossing in the plane
   V3<T> const R1{1,-1,0}, R2{1,1,0};
   CHECK_THROWS( a.build( P1, P2, R1, R2 ) );
-  // identical segments are NOT detected (alpha = gamma = 0): the pair contributes a null angle
-  {
-    LK::BigAngle<T> z;
-    z.init();
-    CHECK_NOTHROW( a.build( P1, P2, P1, P2 ) );
-    z += a;
-    CHECK_EQ( z.getSigma(), 0 );
-    CHECK_NEAR( z.getAngle(), 0, z.getError() );
-  }
+  // Shared endpoints are outside the certified buildAngle domain.
+  CHECK_THROWS( a.build( P1, P2, P1, P2 ) );
+  CHECK_THROWS( a.build( P1, P2, P2, R1 ) );
   // non finite coordinates are rejected, not silently propagated
   T const nan = std::numeric_limits<T>::quiet_NaN();
   T const inf = std::numeric_limits<T>::infinity();
@@ -333,16 +327,55 @@ TEST_CASE_FP( angle_build_errors ) {
   CHECK_NOTHROW( a.build( P1, P2, v3<T>(0,1,1), v3<T>(0,1,2) ) );
 }
 
+TEST_CASE_FP( angle_error_near_radius_guard ) {
+  // Orthogonal segments separated by z. Both computed radii are close
+  // to sqrt(2)*z, so this exercises the small-radius estimator.
+  T const u = LK::Constants<T>::u_round;
+  LK::Angle<T> a;
+  auto build_at = [&]( T z ) {
+    a.build( v3<T>(-1,0,0), v3<T>(1,0,0), v3<T>(0,-1,z), v3<T>(0,1,z) );
+  };
+  CHECK_THROWS_WITH( build_at(32*u), "too close" );
+  build_at(40*u); // above the guard, but not enough for certification
+  LK::BigAngle<T> b;
+  CHECK_THROWS_WITH( b += a, "Out of tolerance" );
+  CHECK_EQ( b.getError(), T(0) );
+  CHECK_EQ( b.getAngle(), T(0) );
+  build_at(96*u);
+  b += a;
+  CHECK( b.getError() > T(0.8) && b.getError() < T(1) );
+  CHECK_NEAR( std::abs(b.getAngle()), pi, b.getError() );
+}
+
+TEST_CASE_FP( bigangle_64_bit_turn_count ) {
+  // Binary32 exhausts its angular budget before reaching 32-bit turns.
+  if constexpr ( std::numeric_limits<T>::digits < 53 ) return;
+  LK::Angle<T> a;
+  a.build( v3<T>(0,0,0), v3<T>(1,0,0), v3<T>(0,0,1), v3<T>(0,1,1) );
+  LK::BigAngle<T> b;
+  b += a; // -pi/12
+  for ( int i = 1; i <= 36; ++i ) {
+    T const prior = b.getError();
+    b += b;
+    CHECK( b.getError() >= 2*prior );
+    CHECK_NEAR( b.getAngle(), -std::ldexp(pi/12,i), b.getError() );
+  }
+  CHECK_EQ( b.getSigma(), -2863311531LL );
+  b -= b;
+  CHECK_EQ( b.getSigma(), 0 );
+  CHECK_NEAR( b.getAngle(), 0, b.getError() );
+}
+
 TEST_CASE_FP( bigangle_overflow_of_error_budget ) {
   // I > I_max: "out of tolerance" must be signalled instead of returning an
-  // uncertified answer.  I_max/eps ~ 1.3e7 for float, unreachable for the others.
+  // uncertified answer.  I_max = pi/(2u) ~ 2.6e7 for float, unreachable for the others.
   if constexpr ( !std::is_same_v<T,float> ) return;
   else {
     lktest::Lcg rng(11);
     LK::Angle<T> const a = build( random_pair<T>(rng) );
     LK::BigAngle<T> aged;
     aged.init();
-    T const target = T( 0.55L * LD(LK::Constants<T>::I_max) * std::numeric_limits<T>::epsilon() );
+    T const target = T( 0.55L * LD(LK::Constants<T>::I_max) * LK::Constants<T>::u_round );
     long guard = 0;
     while ( aged.getError() < target && ++guard < 20000000L ) aged += a;
     CHECK( guard < 20000000L );
